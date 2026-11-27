@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Centro de Mando RADAR · Tycoon v2</title>
+<meta name="theme-color" content="#0b0e17">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0b0e17;--panel:#121827;--line:#26304a;--txt:#d7e0ff;--dim:#7a88b0;--amb:#ffb300;--grn:#39ff88;--red:#ff4d4d;--cy:#4fc3ff;--mg:#ff4fd8}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:"Courier New",monospace;overflow:hidden;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;cursor:grab}
+.hud{position:fixed;top:8px;left:8px;right:8px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none;align-items:flex-start}
+.card{background:rgba(18,24,39,.92);border:2px solid var(--line);padding:6px 10px;font-size:12px;pointer-events:auto}
+.title{font-weight:bold;letter-spacing:1px;color:var(--cy)}
+.badge{display:inline-block;padding:2px 8px;border:2px solid;font-weight:bold}
+.live{color:var(--grn);border-color:var(--grn)}.stale{color:var(--amb);border-color:var(--amb)}.wait{color:var(--dim);border-color:var(--dim)}
+#layers{position:fixed;left:8px;bottom:8px;font-size:12px;display:flex;flex-direction:column;gap:4px}
+#layers label{cursor:pointer;display:flex;gap:6px;align-items:center}
+.leg i{display:inline-block;width:10px;height:10px;margin-right:4px}
+#insp{position:fixed;right:0;top:0;bottom:0;width:min(360px,100%);background:var(--panel);border-left:2px solid var(--line);padding:12px;overflow:auto;transform:translateX(100%);transition:transform .2s;font-size:12px;z-index:5}
+#insp.open{transform:none}
+#insp h2{margin:0 0 4px;font-size:15px;color:var(--amb)}#insp h3{margin:12px 0 4px;font-size:12px;color:var(--cy);text-transform:uppercase}
+#insp .x{position:absolute;right:10px;top:8px;background:none;border:2px solid var(--line);color:var(--txt);cursor:pointer;font:inherit}
+.row{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:2px 0}
+.on{color:var(--grn)}.off{color:var(--dim)}.warn{color:var(--red)}
+button.act{margin-top:10px;width:100%;background:#1a2540;color:var(--grn);border:2px solid var(--grn);padding:8px;font:inherit;font-weight:bold;cursor:pointer}
+button.act:active{background:var(--grn);color:#000}
+.bar{height:10px;background:#0a0f1c;border:1px solid var(--line);margin:3px 0}.bar>div{height:100%;background:var(--grn)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000;border:2px solid var(--grn);padding:6px 12px;display:none;z-index:9;font-size:12px}
+#install{display:none;color:var(--amb);border-color:var(--amb);background:#000;font:inherit;cursor:pointer}
+@media(max-width:600px){#layers{bottom:60px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <div class="card"><span class="title">▣ CENTRO DE MANDO RADAR · ON RAD4R</span> <span style="color:var(--dim)">v2 tycoon</span></div>
+  <div class="card" id="beat"><span class="badge wait">Esperando latido…</span></div>
+  <div class="card leg"><i style="background:var(--amb)"></i>Órdenes <i style="background:var(--grn)"></i>Resultados <i style="background:var(--mg)"></i>Telemetría <i style="background:var(--cy)"></i>Vigilancia</div>
+  <button class="card" id="install">⬇ Instalar app</button>
+</div>
+<div class="card" id="layers">
+  <label><input type="checkbox" id="lyInfra" checked> Capa infraestructura de fondo (SSH · Drive sync · GitHub↔Pages)</label>
+  <label><input type="checkbox" id="lyPart" checked> Partículas animadas</label>
+  <button class="card" id="reset" style="font:inherit;color:var(--txt);cursor:pointer">⌖ Centrar mapa</button>
+</div>
+<aside id="insp"><button class="x" id="ix">✕</button><div id="ibody"></div></aside>
+<div id="toast"></div>
+<script>
+"use strict";
+const TOPIC="radar-cm-af7fb28fb97e", NTFY="https://ntfy.sh", STALE_S=30;
+let T=null;               // ultimo payload real
+let lastRx=0;             // epoch s del ultimo latido (reloj publicador)
+const cv=document.getElementById("c"), cx=cv.getContext("2d");
+let W,H,DPR=Math.min(2,window.devicePixelRatio||1);
+const cam={x:0,y:0,z:1};
+const WORLD={w:1300,h:720};
+
+/* ---------- nodos ---------- */
+const N=[
+ {id:"ceo",x:130,y:100,w:190,h:110,name:"OFICINA CEO",sub:"Bey · control y decisiones",ic:"👑",col:"#ffb300"},
+ {id:"cio",x:400,y:100,w:190,h:110,name:"CIO / ORQUESTADOR",sub:"traduce y enruta órdenes",ic:"🧭",col:"#ffb300"},
+ {id:"sub",x:1000,y:100,w:290,h:140,name:"SALA SUBAGENTES",sub:"pasivos 24/7",ic:"🛰",col:"#4fc3ff"},
+ {id:"drive",x:400,y:330,w:200,h:120,name:"BODEGA GOOGLE DRIVE",sub:"01_Misiones · 02_Resultados",ic:"🗄",col:"#39ff88"},
+ {id:"radar",x:700,y:330,w:290,h:200,name:"SISTEMAS RADAR (WINDOWS)",sub:"",ic:"🖥",col:"#39ff88"},
+ {id:"linux",x:1130,y:330,w:190,h:110,name:"TORRE LINUX MINT",sub:"SSH · trabajos remotos",ic:"🐧",col:"#9aa4b2"},
+ {id:"tg",x:400,y:590,w:190,h:100,name:"TELEGRAM @Rad4r2076_bot",sub:"entregables finales",ic:"✈",col:"#39ff88"},
+ {id:"taller",x:700,y:590,w:210,h:110,name:"TALLER ON RAD4R",sub:"render · DTF · catálogo",ic:"🧵",col:"#ff4fd8"},
+ {id:"nube",x:1000,y:590,w:230,h:110,name:"APPS & NUBE",sub:"Pages · Supabase · ntfy",ic:"☁",col:"#ff4fd8"},
+];
+const NB=Object.fromEntries(N.map(n=>[n.id,n]));
+
+/* ---------- canales (tuberías) ---------- */
+// a->b geometria canonica; rev: particulas de b hacia a; v: elbow vertical primero
+const CH=[
+ {k:"ord",col:"#ffb300",ly:"core",l:[{a:"ceo",b:"cio",o:0},{a:"cio",b:"drive",o:4},{a:"drive",b:"radar",o:4}]},
+ {k:"res",col:"#39ff88",ly:"core",l:[{a:"drive",b:"radar",o:-4,rev:1},{a:"drive",b:"tg",o:-4}]},
+ {k:"tel",col:"#ff4fd8",ly:"core",l:[{a:"radar",b:"nube",o:0},{a:"radar",b:"taller",o:0}]},
+ {k:"qa",col:"#4fc3ff",ly:"core",l:[{a:"sub",b:"nube",o:-10},{a:"sub",b:"nube",o:10,rev:1}]},
+ {k:"ssh",col:"#9aa4b2",ly:"infra",dash:1,l:[{a:"radar",b:"linux",o:-5},{a:"radar",b:"linux",o:5,rev:1}]},
+ {k:"sync",col:"#7bd88f",ly:"infra",dash:1,l:[{a:"drive",b:"radar",o:14},{a:"drive",b:"radar",o:-14,rev:1}]},
+ {k:"gh",col:"#c792ea",ly:"infra",dash:1,l:[{a:"taller",b:"nube",o:-5},{a:"taller",b:"nube",o:5,rev:1}]},
+];
+function path(l,pass){ // devuelve puntos del recorrido
+  const A=NB[l.a],B=NB[l.b],o=l.o||0;
+  let pts;
+  if(Math.abs(A.y-B.y)<4) pts=[[A.x,A.y+o],[B.x,B.y+o]];
+  else if(Math.abs(A.x-B.x)<4) pts=[[A.x+o,A.y],[B.x+o,B.y]];
+  else if(l.a==="radar"||l.a==="sub") pts=[[A.x,A.y+o],[B.x+o,A.y+o],[B.x+o,B.y]];
+  else pts=[[A.x+o,A.y],[A.x+o,B.y+o],[B.x,B.y+o]];
+  if(l.a==="radar"&&Math.abs(A.x-B.x)<4){} 
+  if(l.a==="radar"&&B.id==="taller") pts=[[A.x+o,A.y],[B.x+o,B.y]];
+  return l.rev?pts.slice().reverse():pts;
+}
+function segLen(p){let t=0;for(let i=1;i<p.length;i++)t+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return t}
+function at(p,d){for(let i=1;i<p.length;i++){const L=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(d<=L){const f=d/L;return[p[i-1][0]+(p[i][0]-p[i-1][0])*f,p[i-1][1]+(p[i][1]-p[i-1][1])*f]}d-=L}return p[p.length-1]}
+CH.forEach(c=>c.l.forEach(l=>{l.p=path(l);l.len=segLen(l.p)}));
+
+/* ---------- utilidades ---------- */
+const $=id=>document.getElementById(id);
+const fmtT=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+const esc=s=>String(s==null?"":s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const age=()=>T?Math.max(0,Date.now()/1000-lastRx):Infinity;
+const stale=()=>age()>STALE_S;
+const hot=()=>T&&((T.temperatura_c!=null&&T.temperatura_c>=60)||T.estado_radar==="alerta_termica");
+function ago(s){if(!isFinite(s))return"—";if(s<90)return Math.round(s)+" s";if(s<5400)return Math.round(s/60)+" min";return(s/3600).toFixed(1)+" h"}
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2800)}
+
+/* ---------- telemetria en vivo (ntfy SSE + polling de respaldo) ---------- */
+function ingest(msg){
+  try{const d=typeof msg==="string"?JSON.parse(msg):msg;if(!d||d.epoch==null)return;
+    if(T&&d.epoch<T.epoch)return;T=d;lastRx=d.epoch;try{localStorage.setItem("radar_last",JSON.stringify(d))}catch(e){}
+    if(sel)renderInsp();}catch(e){}
+}
+try{const c=JSON.parse(localStorage.getItem("radar_last")||"null");if(c){T=c;lastRx=c.epoch}}catch(e){}
+async function poll(){
+  try{const r=await fetch(`${NTFY}/${TOPIC}/json?poll=1&since=latest`,{cache:"no-store"});
+    const tx=await r.text();tx.split("\n").filter(Boolean).forEach(l=>{try{const m=JSON.parse(l);if(m.event==="message")ingest(m.message)}catch(e){}})}catch(e){}
+}
+let es;function sse(){
+  try{es=new EventSource(`${NTFY}/${TOPIC}/sse?since=latest`);
+    es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event==="message")ingest(m.message)}catch(x){}};
+    es.onerror=()=>{};}catch(e){}
+}
+poll();sse();setInterval(poll,20000);
+function refreshBadge(){
+  const b=$("beat");
+  if(!T){b.innerHTML='<span class="badge wait">Esperando primer latido…</span>';return}
+  const a=age();
+  b.innerHTML=a>STALE_S
+    ?`<span class="badge stale">Último latido hace ${ago(a)}</span> <span style="color:var(--dim)">datos reales congelados</span>`
+    :`<span class="badge live">● EN VIVO</span> <span style="color:var(--dim)">latido hace ${Math.round(a)} s</span>`;
+}
+setInterval(refreshBadge,1000);
+
+/* ---------- camara ---------- */
+function resize(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR}
+function fit(){const z=Math.min(W/(WORLD.w+60),H/(WORLD.h+120));cam.z=z;cam.x=(W-WORLD.w*z)/2;cam.y=(H-WORLD.h*z)/2+20}
+addEventListener("resize",()=>{resize()});resize();fit();$("reset").onclick=fit;
+const ptrs=new Map();let drag=null,pinch=null,moved=0;
+cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0;
+  if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:cam.z};drag=null}});
+cv.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptrs.size===2&&pinch){const [a,b]=[...ptrs.values()];const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;zoomAt(mx,my,pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d);moved=9}
+  else if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.hypot(dx,dy));cam.x=drag.cx+dx;cam.y=drag.cy+dy}});
+const up=e=>{if(ptrs.size===1&&moved<6&&ptrs.has(e.pointerId))tap(e.clientX,e.clientY);ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(ptrs.size===0)drag=null};
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+function zoomAt(mx,my,nz){nz=Math.max(.3,Math.min(4,nz));const wx=(mx-cam.x)/cam.z,wy=(my-cam.y)/cam.z;cam.z=nz;cam.x=mx-wx*nz;cam.y=my-wy*nz}
+cv.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,cam.z*(e.deltaY<0?1.12:1/1.12))},{passive:false});
+
+/* ---------- inspector ---------- */
+let sel=null;
+function tap(px,py){const wx=(px-cam.x)/cam.z,wy=(py-cam.y)/cam.z;
+  const n=[...N].reverse().find(n=>Math.abs(wx-n.x)<=n.w/2&&Math.abs(wy-n.y)<=n.h/2);
+  if(n){sel=n.id;renderInsp();$("insp").classList.add("open")}else{sel=null;$("insp").classList.remove("open")}}
+$("ix").onclick=()=>{sel=null;$("insp").classList.remove("open")};
+const FL={ceo:["CEO"],cio:["CEO","CIO"],radar:["Radar","Sensores"],sub:["Centinela"],drive:["CEO","Radar"],tg:["Telegram"],taller:["Radar"],nube:["Centinela","Sensores","Pages"],linux:[]};
+function flowsFor(id){if(!T)return[];const k=FL[id]||[];return T.flujos_recientes.filter(f=>k.some(x=>(f.origen+f.destino).includes(x))).slice(-6).reverse()}
+function flowHtml(id){const f=flowsFor(id);if(!f.length)return'<div class="off">sin flujos recientes</div>';
+  return f.map(e=>`<div class="row"><span>${esc(e.origen)}→${esc(e.destino)} <b>${esc(e.tipo)}</b></span><span class="off">${new Date(e.ts*1000).toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"})}</span></div><div class="off" style="margin-bottom:3px">${esc(e.detalle)}</div>`).join("")}
+const L=(a,b,c)=>`<div class="row"><span>${a}</span><span class="${c||""}">${b}</span></div>`;
+function renderInsp(){
+  const n=NB[sel];if(!n)return;let h=`<h2>${n.ic} ${n.name}</h2><div class="off">${esc(n.sub)}</div>`;
+  const st=T?T.subagentes_estado:{};
+  if(stale())h+=`<div class="warn" style="margin-top:6px">Último latido hace ${ago(age())} (datos congelados)</div>`;
+  if(n.id==="radar"){
+    h+="<h3>Métricas</h3>";
+    h+=T?L("Estado",(T.estado_radar||"").toUpperCase().replace("_"," "),hot()?"warn":T.estado_radar==="libre"?"on":"")
+      +L("Temperatura",T.temperatura_c!=null?T.temperatura_c.toFixed(1)+" °C":"N/D (sensor sin lectura)",hot()?"warn":"")
+      +L("CPU",T.cpu_pct!=null?T.cpu_pct+" %":"N/D")+L("RAM",T.ram_pct!=null?T.ram_pct+" %":"N/D")
+      +L("Misión",esc(T.mision_actual))+`<div class="bar"><div style="width:${T.progreso_pct}%"></div></div>`
+      +L("Progreso",T.progreso_pct+" %")+L("Restante",T.tiempo_restante_seg?fmtT(T.tiempo_restante_seg):"—")
+      +L("Actualizado",esc(T.actualizado_en)):"<div class='off'>sin datos aún</div>";
+    h+="<h3>Procesos activos</h3>"+L("tg_agent.py",T&&T.estado_radar!=="libre"?"ejecutando misión":T?"en espera":"—",T&&T.estado_radar!=="libre"?"on":"")
+      +L("telemetria_tycoon_publisher.py",T?(stale()?"sin latido":"activo"):"—",T&&!stale()?"on":"off")
+      +L("vigilante_termico.py",st["vigilante_termico.py"]||"—",st["vigilante_termico.py"]==="activo"?"on":"off");
+  }else if(n.id==="sub"){
+    h+="<h3>Estaciones</h3>"+["centinela_qa.py","explorador_scout.py","curador_archivist.py","vigilante_termico.py"].map(s=>L(s,st[s]||"—",st[s]==="activo"?"on":"off")).join("");
+  }else if(n.id==="taller"){
+    h+="<h3>Herramientas</h3>"+L("render_prendas_3d.py","taller")+L("armar_plano_dtf.py","taller")+L("onrad4r-estudio-catalogo","GitHub Pages");
+  }else if(n.id==="drive"){
+    h+="<h3>Carpetas</h3>"+L("01_Misiones","órdenes (ida)")+L("02_Resultados","entregables (vuelta)")+L("tienda_ropa","catálogo ON RAD4R");
+  }else if(n.id==="linux"){
+    h+="<h3>Estado</h3>"+L("Túnel SSH",T&&T.ssh_tunel!=null?(T.ssh_tunel?"ssh.exe activo":"sin proceso ssh"):"—",T&&T.ssh_tunel?"on":"off")+'<div class="off">Estado deducido del proceso ssh.exe en Windows.</div>';
+  }else if(n.id==="nube"){
+    h+="<h3>Servicios</h3>"+L("fran-barbe.pages.dev","Cloudflare Pages")+L("onrad4r-estudio-catalogo","GitHub Pages")+L("Supabase","tubvnxcuwtnyfckkqtpk")+L("ntfy.sh","canal de telemetría",T&&!stale()?"on":"off");
+  }else if(n.id==="tg"){h+="<h3>Canal</h3>"+L("Bot","@Rad4r2076_bot")+L("Contenido","solo entregables finales");}
+  else if(n.id==="ceo"){h+="<h3>Rol</h3><div>Control y decisiones. Emite misiones por Telegram/Drive.</div>";}
+  else if(n.id==="cio"){h+="<h3>Rol</h3><div>Traduce órdenes y las enruta al modelo/herramienta adecuados.</div>";}
+  h+="<h3>Últimos flujos bilaterales</h3>"+flowHtml(n.id);
+  h+=`<button class="act" id="reqUpd">⟳ Solicitar actualización inmediata</button>`;
+  $("ibody").innerHTML=h;
+  $("reqUpd").onclick=async()=>{try{await fetch(`${NTFY}/${TOPIC}-cmd`,{method:"POST",body:"refresh "+Date.now()});toast("Solicitud enviada · llegará en ≤20 s");}catch(e){toast("No se pudo enviar (¿sin red?)")}};
+}
+
+/* ---------- dibujo pixel art ---------- */
+const px=(x,y,w,h,c)=>{cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),w,h)};
+function txt(s,x,y,c,sz,al){cx.fillStyle=c;cx.font=`bold ${sz}px "Courier New",monospace`;cx.textAlign=al||"center";cx.textBaseline="middle";cx.fillText(s,Math.round(x),Math.round(y))}
+function building(n,led){
+  const x=n.x-n.w/2,y=n.y-n.h/2;
+  px(x+4,y+4,n.w,n.h,"rgba(0,0,0,.45)");
+  px(x,y,n.w,n.h,"#161d33");px(x,y,n.w,6,n.col);px(x,y,3,n.h,n.col);px(x+n.w-3,y,3,n.h,"#0a0e1a");px(x,y+n.h-3,n.w,3,"#0a0e1a");
+  px(x+2,y+8,n.w-4,2,"rgba(255,255,255,.08)");
+  if(sel===n.id){cx.strokeStyle="#fff";cx.lineWidth=2;cx.setLineDash([6,4]);cx.strokeRect(x-4,y-4,n.w+8,n.h+8);cx.setLineDash([])}
+  txt(n.name,n.x,y+20,"#d7e0ff",n.w>230?12:10);
+  if(n.sub)txt(n.sub,n.x,y+n.h-12,"#7a88b0",9);
+  if(led!=null)px(x+n.w-14,y+12,8,8,led);
+}
+function drawRadar(n,t){
+  const hotv=hot(),stl=stale();
+  const blink=(Math.sin(t/180)>0);
+  let led=!T?"#556":stl?"#ffb300":hotv?(blink?"#ff4d4d":"#ffb300"):T.estado_radar==="ocupado"?"#ffb300":"#39ff88";
+  building(n,led);
+  const x=n.x-n.w/2,y=n.y-n.h/2;
+  // avatar pixel (monitor con cara)
+  const ax=x+14,ay=y+34;
+  const body=hotv?(blink?"#ff6a4d":"#ffb300"):"#39ff88";
+  px(ax,ay,44,34,"#0a0e1a");px(ax+3,ay+3,38,28,body);
+  px(ax+10,ay+10,6,8,"#0a0e1a");px(ax+28,ay+10,6,8,"#0a0e1a");
+  if(hotv){px(ax+14,ay+24,16,3,"#0a0e1a");const d=(t/120)%12;px(ax+40,ay+4+d,4,6,"#4fc3ff");px(ax+4,ay+8+((d+5)%12),4,6,"#4fc3ff")}
+  else if(T&&T.estado_radar==="ocupado"){px(ax+14,ay+22,16,4,"#0a0e1a")}
+  else px(ax+13,ay+22,18,3,"#0a0e1a");
+  px(ax+14,ay+36,16,6,"#2a3556");px(ax+8,ay+42,28,4,"#2a3556");
+  // medidores
+  const mx=x+70,w=n.w-84;
+  const meter=(label,val,max,yy,c)=>{txt(label,mx,yy,"#7a88b0",9,"left");px(mx+34,yy-5,w-40,10,"#0a0e1a");
+    if(val!=null){px(mx+34,yy-5,(w-40)*Math.min(1,val/max),10,c)}
+    txt(val!=null?(label==="TMP"?val.toFixed(0)+"°":val.toFixed(0)+"%"):"N/D",mx+w,yy,c,9,"right")};
+  meter("TMP",T?T.temperatura_c:null,90,y+42,hotv?"#ff4d4d":"#ffb300");
+  meter("CPU",T?T.cpu_pct:null,100,y+60,"#4fc3ff");
+  meter("RAM",T?T.ram_pct:null,100,y+78,"#ff4fd8");
+  const est=!T?"SIN DATOS":stl?"CONGELADO":hotv?"ALERTA":T.estado_radar==="ocupado"?"OCUPADO":"LIBRE";
+  txt(est,n.x,y+112,led,14);
+  const m=T&&T.estado_radar!=="libre";
+  txt(T?(m?T.mision_actual.replace(/^MISI[^:]*:\s*/i,"").slice(0,36):"En espera"):"—",n.x,y+132,"#d7e0ff",9);
+  px(x+12,y+146,n.w-24,12,"#0a0e1a");
+  if(m){px(x+12,y+146,(n.w-24)*T.progreso_pct/100,12,"#ffb300");txt(T.progreso_pct+"% · "+fmtT(T.tiempo_restante_seg),n.x,y+152,"#000",9)}
+  else txt("sin misión activa",n.x,y+152,"#7a88b0",9);
+  txt(n.sub||"",n.x,y+n.h-10,"#7a88b0",8);
+}
+function drawSub(n,t){
+  building(n,null);
+  const x=n.x-n.w/2,y=n.y-n.h/2,st=T?T.subagentes_estado:{};
+  const items=[["centinela_qa.py","QA"],["explorador_scout.py","SCOUT"],["curador_archivist.py","ARCH"],["vigilante_termico.py","TERM"]];
+  items.forEach(([k,lab],i)=>{const sx=x+14+i*68,sy=y+38,on=st[k]==="activo"&&!stale()||st[k]==="activo"&&stale()&&false;
+    const act=st[k]==="activo";
+    px(sx,sy,58,62,"#0d1326");px(sx+4,sy+4,50,28,act?(stale()?"#6b5200":"#143d2a"):"#1a1f30");
+    px(sx+10,sy+10,8,8,act?"#39ff88":"#333");px(sx+36,sy+10,8,8,act?"#39ff88":"#333");px(sx+16,sy+22,22,3,act?"#39ff88":"#333");
+    px(sx+22,sy+38,10,10,act?(Math.sin(t/300+i)>0?"#39ff88":"#1b8a4d"):"#552222");
+    txt(lab,sx+29,sy+55,act?"#d7e0ff":"#556",8)});
+}
+function drawNode(n,t){
+  if(n.id==="radar")return drawRadar(n,t);
+  if(n.id==="sub")return drawSub(n,t);
+  let led=null;
+  if(n.id==="linux")led=T&&T.ssh_tunel?"#39ff88":"#552222";
+  if(n.id==="nube")led=T&&!stale()?"#39ff88":"#ffb300";
+  building(n,led);
+  const x=n.x-n.w/2,y=n.y-n.h/2;
+  cx.font="26px serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(n.ic,n.x,y+n.h/2+4);
+  if(n.id==="drive"){["01","02","TR"].forEach((s,i)=>{px(x+14+i*58,y+n.h-34,48,8,"#0a0e1a");px(x+14+i*58,y+n.h-34,[48,40,30][i],8,"#39ff88")})}
+}
+let layerInfra=true,layerPart=true;
+$("lyInfra").onchange=e=>layerInfra=e.target.checked;$("lyPart").onchange=e=>layerPart=e.target.checked;
+function drawPipes(t){
+  CH.forEach(c=>{
+    if(c.ly==="infra"&&!layerInfra)return;
+    c.l.forEach(l=>{
+      const p=l.p;
+      cx.strokeStyle="#0a0e1a";cx.lineWidth=9;cx.lineJoin="miter";cx.beginPath();p.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.stroke();
+      cx.strokeStyle=c.col;cx.globalAlpha=c.ly==="infra"?.45:.55;cx.lineWidth=3;cx.setLineDash(c.dash?[8,6]:[]);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;
+      if(!layerPart)return;
+      const busy=(c.k==="ord"||c.k==="res"||c.k==="tel")&&T&&!stale()&&T.estado_radar!=="libre";
+      const sp=(busy?90:45),cnt=Math.max(2,Math.round(l.len/(busy?60:110)));
+      for(let i=0;i<cnt;i++){const d=((t/1000*sp)+i*l.len/cnt)%l.len;const q=at(p,d);px(q[0]-3,q[1]-3,6,6,"#fff");px(q[0]-2,q[1]-2,4,4,c.col)}
+    });
+  });
+}
+function drawBg(){
+  cx.fillStyle="#0b0e17";cx.fillRect(0,0,W,H);
+  cx.save();cx.setTransform(DPR*cam.z,0,0,DPR*cam.z,DPR*cam.x,DPR*cam.y);
+  const g=40;cx.strokeStyle="rgba(79,195,255,.06)";cx.lineWidth=1;cx.beginPath();
+  for(let x=-200;x<WORLD.w+200;x+=g){cx.moveTo(x,-200);cx.lineTo(x,WORLD.h+200)}
+  for(let y=-200;y<WORLD.h+200;y+=g){cx.moveTo(-200,y);cx.lineTo(WORLD.w+200,y)}cx.stroke();
+}
+function frame(t){
+  cx.setTransform(1,0,0,1,0,0);drawBg();
+  cx.imageSmoothingEnabled=false;
+  drawPipes(t);N.forEach(n=>drawNode(n,t));
+  cx.restore();requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- PWA ---------- */
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+let dip;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;const b=$("install");b.style.display="block";b.onclick=async()=>{dip.prompt();dip=null;b.style.display="none"}});
+</script>
+</body>
+</html>
