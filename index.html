@@ -31,21 +31,42 @@ button.act:active{background:var(--grn);color:#000}
 .bar{height:10px;background:#0a0f1c;border:1px solid var(--line);margin:3px 0}.bar>div{height:100%;background:var(--grn)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000;border:2px solid var(--grn);padding:6px 12px;display:none;z-index:9;font-size:12px}
 #install{display:none;color:var(--amb);border-color:var(--amb);background:#000;font:inherit;cursor:pointer}
-@media(max-width:600px){#layers{bottom:60px}}
+.t-short,.mob-only,#mobActions{display:none}
+@media(max-width:640px){
+  .hud{top:6px;left:6px;right:6px;gap:4px;flex-wrap:nowrap;align-items:center}
+  .hud .card{padding:4px 7px;font-size:11px;white-space:nowrap}
+  .t-full,.t-ver,.beat-detail{display:none}
+  .t-short{display:inline}
+  #beat{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:center}
+  .badge{padding:1px 6px}
+  .mob-only{display:inline-flex;align-items:center;justify-content:center;color:var(--cy);cursor:pointer;font:inherit}
+  .leg{display:none;position:fixed;top:42px;right:6px;left:6px;z-index:6;flex-wrap:wrap;gap:8px;white-space:normal}
+  .leg.open{display:flex}
+  #install{position:fixed;top:82px;right:6px;z-index:6}
+  #layers{display:none;left:6px;right:6px;bottom:48px;z-index:6;padding:8px 10px}
+  #layers.open{display:flex}
+  #mobActions{display:flex;position:fixed;right:6px;bottom:8px;gap:6px;z-index:4}
+  #mobActions .card{padding:6px 10px;font-size:12px;color:var(--txt);cursor:pointer;font:inherit}
+}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div class="hud">
-  <div class="card"><span class="title">▣ CENTRO DE MANDO RADAR · ON RAD4R</span> <span style="color:var(--dim)">v2 tycoon</span></div>
+  <div class="card"><span class="title">▣ <span class="t-full">CENTRO DE MANDO RADAR · ON RAD4R</span><span class="t-short">RADAR</span></span> <span class="t-ver" style="color:var(--dim)">v2 tycoon</span></div>
   <div class="card" id="beat"><span class="badge wait">Esperando latido…</span></div>
-  <div class="card leg"><i style="background:var(--amb)"></i>Órdenes <i style="background:var(--grn)"></i>Resultados <i style="background:var(--mg)"></i>Telemetría <i style="background:var(--cy)"></i>Vigilancia</div>
+  <div class="card leg" id="legCard"><i style="background:var(--amb)"></i>Órdenes <i style="background:var(--grn)"></i>Resultados <i style="background:var(--mg)"></i>Telemetría <i style="background:var(--cy)"></i>Vigilancia</div>
+  <button class="card mob-only" id="btnLeg" type="button">☰</button>
   <button class="card" id="install">⬇ Instalar app</button>
 </div>
 <div class="card" id="layers">
   <label><input type="checkbox" id="lyInfra" checked> Capa infraestructura de fondo (SSH · Drive sync · GitHub↔Pages)</label>
   <label><input type="checkbox" id="lyPart" checked> Partículas animadas</label>
   <button class="card" id="reset" style="font:inherit;color:var(--txt);cursor:pointer">⌖ Centrar mapa</button>
+</div>
+<div id="mobActions">
+  <button class="card" id="btnLayers" type="button">⚙ Capas</button>
+  <button class="card" id="resetMob" type="button">⌖ Centrar</button>
 </div>
 <aside id="insp"><button class="x" id="ix">✕</button><div id="ibody"></div></aside>
 <div id="toast"></div>
@@ -128,18 +149,29 @@ let es;function sse(){
 poll();sse();setInterval(poll,20000);
 function refreshBadge(){
   const b=$("beat");
-  if(!T){b.innerHTML='<span class="badge wait">Esperando primer latido…</span>';return}
-  const a=age();
+  if(!T){b.innerHTML='<span class="badge wait">Esperando latido…</span>';return}
+  const a=age(),tmp=T.temperatura_c!=null?` • ${Math.round(T.temperatura_c)}°C`:"";
   b.innerHTML=a>STALE_S
-    ?`<span class="badge stale">Último latido hace ${ago(a)}</span> <span style="color:var(--dim)">datos reales congelados</span>`
-    :`<span class="badge live">● EN VIVO</span> <span style="color:var(--dim)">latido hace ${Math.round(a)} s</span>`;
+    ?`<span class="badge stale">Último latido hace ${ago(a)}${tmp}</span> <span class="beat-detail" style="color:var(--dim)">datos reales congelados</span>`
+    :`<span class="badge live">● EN VIVO${tmp}</span> <span class="beat-detail" style="color:var(--dim)">latido hace ${Math.round(a)} s</span>`;
 }
 setInterval(refreshBadge,1000);
 
 /* ---------- camara ---------- */
-function resize(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR}
-function fit(){const z=Math.min(W/(WORLD.w+60),H/(WORLD.h+120));cam.z=z;cam.x=(W-WORLD.w*z)/2;cam.y=(H-WORLD.h*z)/2+20}
-addEventListener("resize",()=>{resize()});resize();fit();$("reset").onclick=fit;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)}
+function fitToScreen(){
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  N.forEach(n=>{minX=Math.min(minX,n.x-n.w/2);minY=Math.min(minY,n.y-n.h/2);maxX=Math.max(maxX,n.x+n.w/2);maxY=Math.max(maxY,n.y+n.h/2)});
+  const bw=maxX-minX,bh=maxY-minY,cxW=(minX+maxX)/2,cyW=(minY+maxY)/2;
+  const mob=W<=640,padX=mob?14:40,topH=mob?46:64,botH=mob?52:84;
+  const aw=Math.max(100,W-padX*2),ah=Math.max(100,H-topH-botH);
+  cam.z=Math.max(.25,Math.min(1.5,Math.min(aw/bw,ah/bh)));
+  cam.x=W/2-cxW*cam.z;cam.y=topH+ah/2-cyW*cam.z;
+}
+addEventListener("resize",()=>{resize()});resize();fitToScreen();
+$("reset").onclick=fitToScreen;$("resetMob").onclick=fitToScreen;
+$("btnLeg").onclick=()=>$("legCard").classList.toggle("open");
+$("btnLayers").onclick=()=>$("layers").classList.toggle("open");
 const ptrs=new Map();let drag=null,pinch=null,moved=0;
 cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0;
   if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};
@@ -281,14 +313,17 @@ function drawPipes(t){
   });
 }
 function drawBg(){
-  cx.fillStyle="#0b0e17";cx.fillRect(0,0,W,H);
+  cx.setTransform(1,0,0,1,0,0);
+  cx.clearRect(0,0,cv.width,cv.height);
+  cx.fillStyle="#070b14";
+  cx.fillRect(0,0,cv.width,cv.height);
   cx.save();cx.setTransform(DPR*cam.z,0,0,DPR*cam.z,DPR*cam.x,DPR*cam.y);
   const g=40;cx.strokeStyle="rgba(79,195,255,.06)";cx.lineWidth=1;cx.beginPath();
   for(let x=-200;x<WORLD.w+200;x+=g){cx.moveTo(x,-200);cx.lineTo(x,WORLD.h+200)}
   for(let y=-200;y<WORLD.h+200;y+=g){cx.moveTo(-200,y);cx.lineTo(WORLD.w+200,y)}cx.stroke();
 }
 function frame(t){
-  cx.setTransform(1,0,0,1,0,0);drawBg();
+  drawBg();
   cx.imageSmoothingEnabled=false;
   drawPipes(t);N.forEach(n=>drawNode(n,t));
   cx.restore();requestAnimationFrame(frame);
