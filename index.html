@@ -20,10 +20,28 @@ canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;c
 #layers{position:fixed;left:8px;bottom:8px;font-size:12px;display:flex;flex-direction:column;gap:4px}
 #layers label{cursor:pointer;display:flex;gap:6px;align-items:center}
 .leg i{display:inline-block;width:10px;height:10px;margin-right:4px}
-#insp{position:fixed;right:0;top:0;bottom:0;width:min(360px,100%);background:var(--panel);border-left:2px solid var(--line);padding:12px;overflow:auto;transform:translateX(100%);transition:transform .2s;font-size:12px;z-index:5}
-#insp.open{transform:none}
-#insp h2{margin:0 0 4px;font-size:15px;color:var(--amb)}#insp h3{margin:12px 0 4px;font-size:12px;color:var(--cy);text-transform:uppercase}
-#insp .x{position:absolute;right:10px;top:8px;background:none;border:2px solid var(--line);color:var(--txt);cursor:pointer;font:inherit}
+#insp,#appsPanel{position:fixed;right:0;top:0;bottom:0;width:min(400px,100%);background:var(--panel);border-left:2px solid var(--line);padding:12px;overflow:auto;transform:translateX(100%);transition:transform .2s;font-size:12px;z-index:7;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#insp.open,#appsPanel.open{transform:none}
+#appsPanel{left:0;right:auto;border-left:none;border-right:2px solid var(--line);transform:translateX(-100%);width:min(440px,100%)}
+#insp h2,#appsPanel h2{margin:0 0 4px;font-size:15px;color:var(--amb)}#insp h3,#appsPanel h3{margin:12px 0 6px;font-size:12px;color:var(--cy);text-transform:uppercase}
+#insp .x,#appsPanel .x{position:absolute;right:10px;top:8px;background:none;border:2px solid var(--line);color:var(--txt);cursor:pointer;font:inherit}
+.app-card{background:#0d1326;border:1px solid var(--line);padding:8px 10px;margin-bottom:8px}
+.app-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}
+.app-name{font-weight:bold;color:var(--txt);font-size:12px}
+.app-tag{font-size:10px;padding:1px 6px;border:1px solid var(--cy);color:var(--cy)}
+.app-desc{color:var(--dim);font-size:11px;margin-bottom:6px}
+.app-links{display:flex;flex-wrap:wrap;gap:6px}
+.app-btn{display:inline-block;padding:4px 8px;border:1px solid var(--grn);color:var(--grn);text-decoration:none;font-size:11px;background:#132033}
+.app-btn:hover{background:var(--grn);color:#000}
+.app-btn.repo{border-color:var(--amb);color:var(--amb)}
+.app-btn.repo:hover{background:var(--amb);color:#000}
+.role-card{background:#0d1326;border-left:3px solid var(--cy);padding:8px 10px;margin-bottom:8px}
+.role-card.tech{border-left-color:var(--grn)}
+.role-title{font-weight:bold;color:var(--cy);margin-bottom:3px}
+.role-card.tech .role-title{color:var(--grn)}
+.role-body{color:var(--txt);font-size:11px;line-height:1.45}
+#btnApps{color:var(--grn);border-color:var(--grn);cursor:pointer;font:inherit;font-weight:bold}
+#btnApps:hover{background:var(--grn);color:#000}
 .row{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:2px 0}
 .on{color:var(--grn)}.off{color:var(--dim)}.warn{color:var(--red)}
 button.act{margin-top:10px;width:100%;background:#1a2540;color:var(--grn);border:2px solid var(--grn);padding:8px;font:inherit;font-weight:bold;cursor:pointer}
@@ -55,6 +73,7 @@ button.act:active{background:var(--grn);color:#000}
 <div class="hud">
   <div class="card"><span class="title">▣ <span class="t-full">CENTRO DE MANDO RADAR · ON RAD4R</span><span class="t-short">RADAR</span></span> <span class="t-ver" style="color:var(--dim)">v2 tycoon</span></div>
   <div class="card" id="beat"><span class="badge wait">Esperando latido…</span></div>
+  <button class="card" id="btnApps" type="button">🚀 Apps &amp; Roles</button>
   <div class="card leg" id="legCard"><i style="background:var(--amb)"></i>Órdenes <i style="background:var(--grn)"></i>Resultados <i style="background:var(--mg)"></i>Telemetría <i style="background:var(--cy)"></i>Vigilancia</div>
   <button class="card mob-only" id="btnLeg" type="button">☰</button>
   <button class="card" id="install">⬇ Instalar app</button>
@@ -68,6 +87,7 @@ button.act:active{background:var(--grn);color:#000}
   <button class="card" id="btnLayers" type="button">⚙ Capas</button>
   <button class="card" id="resetMob" type="button">⌖ Centrar</button>
 </div>
+<aside id="appsPanel"><button class="x" id="ax">✕</button><div id="abody"></div></aside>
 <aside id="insp"><button class="x" id="ix">✕</button><div id="ibody"></div></aside>
 <div id="toast"></div>
 <script>
@@ -184,6 +204,61 @@ cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
 function zoomAt(mx,my,nz){nz=Math.max(.3,Math.min(4,nz));const wx=(mx-cam.x)/cam.z,wy=(my-cam.y)/cam.z;cam.z=nz;cam.x=mx-wx*nz;cam.y=my-wy*nz}
 cv.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,cam.z*(e.deltaY<0?1.12:1/1.12))},{passive:false});
 
+/* ---------- directorio de apps y roles ---------- */
+const APPS=[
+  {
+    name:"FrankBarber (Cali)",
+    tag:"Cloudflare Pages",
+    desc:"Sistema de turnos y reservas para barbería (vista cliente y barbero).",
+    links:[
+      {label:"🌐 Portal Cliente",url:"https://fran-barbe.pages.dev",kind:"web"},
+      {label:"💈 Portal Barbero",url:"https://fran-barbe.pages.dev/barbero",kind:"web"},
+      {label:"📦 Repo GitHub",url:"https://github.com/beymarjhosrtcarrasquilla-hash/barberia-turnos",kind:"repo"}
+    ]
+  },
+  {
+    name:"ON RAD4R — Estudio y Catálogo",
+    tag:"GitHub Pages",
+    desc:"Estudio visual, catálogo de prendas y flujos DTF / render.",
+    links:[
+      {label:"🌐 Website / Catálogo",url:"https://beymarjhosrtcarrasquilla-hash.github.io/onrad4r-estudio-catalogo/",kind:"web"},
+      {label:"📦 Repo GitHub",url:"https://github.com/beymarjhosrtcarrasquilla-hash/onrad4r-estudio-catalogo",kind:"repo"}
+    ]
+  },
+  {
+    name:"Centro de Mando Tycoon (RADAR)",
+    tag:"GitHub Pages",
+    desc:"Tablero operativo en vivo, telemetría, subagentes y lanzador central.",
+    links:[
+      {label:"🌐 Website",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-centro-mando/",kind:"web"},
+      {label:"📦 Repo GitHub",url:"https://github.com/beymarjhosrtcarrasquilla-hash/radar-centro-mando",kind:"repo"}
+    ]
+  }
+];
+const ROLES=[
+  {
+    cls:"dev",
+    title:"💻 Programador de Aplicaciones",
+    body:"Construye, ajusta y evoluciona las aplicaciones (portales, vistas, botones, flujos de usuario) y mantiene actualizado su catálogo de apps y enlaces."
+  },
+  {
+    cls:"tech",
+    title:"🛠 Técnico / Sistemas (Radar / Infraestructura)",
+    body:"Atiende fallos de entorno, conexión/red, scripts locales, SSH/Linux Mint, sensores y despliegue o mantenimiento técnico."
+  }
+];
+function renderAppsPanel(){
+  let h=`<h2>🚀 DIRECTORIO DE APPS & ROLES</h2><div class="off">Lanzador central de portales, websites y repositorios activos.</div>`;
+  h+=`<h3>Aplicaciones activas</h3>`;
+  h+=APPS.map(a=>`<div class="app-card"><div class="app-head"><span class="app-name">${esc(a.name)}</span><span class="app-tag">${esc(a.tag)}</span></div><div class="app-desc">${esc(a.desc)}</div><div class="app-links">${a.links.map(l=>`<a class="app-btn ${l.kind==="repo"?"repo":""}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join("")}</div></div>`).join("");
+  h+=`<h3>Separación de Roles Operativos</h3>`;
+  h+=ROLES.map(r=>`<div class="role-card ${r.cls}"><div class="role-title">${esc(r.title)}</div><div class="role-body">${esc(r.body)}</div></div>`).join("");
+  $("abody").innerHTML=h;
+}
+renderAppsPanel();
+$("btnApps").onclick=()=>$("appsPanel").classList.toggle("open");
+$("ax").onclick=()=>$("appsPanel").classList.remove("open");
+
 /* ---------- inspector ---------- */
 let sel=null;
 function tap(px,py){const wx=(px-cam.x)/cam.z,wy=(py-cam.y)/cam.z;
@@ -214,18 +289,21 @@ function renderInsp(){
     h+="<h3>Estaciones</h3>"+["centinela_qa.py","explorador_scout.py","curador_archivist.py","vigilante_termico.py"].map(s=>L(s,st[s]||"—",st[s]==="activo"?"on":"off")).join("");
   }else if(n.id==="taller"){
     h+="<h3>Herramientas</h3>"+L("render_prendas_3d.py","taller")+L("armar_plano_dtf.py","taller")+L("onrad4r-estudio-catalogo","GitHub Pages");
+    h+='<h3>Acceso rápido</h3><div class="app-links"><a class="app-btn" href="https://beymarjhosrtcarrasquilla-hash.github.io/onrad4r-estudio-catalogo/" target="_blank" rel="noopener noreferrer">🌐 Estudio y Catálogo</a><a class="app-btn repo" href="https://github.com/beymarjhosrtcarrasquilla-hash/onrad4r-estudio-catalogo" target="_blank" rel="noopener noreferrer">📦 Repo</a></div>';
   }else if(n.id==="drive"){
     h+="<h3>Carpetas</h3>"+L("01_Misiones","órdenes (ida)")+L("02_Resultados","entregables (vuelta)")+L("tienda_ropa","catálogo ON RAD4R");
   }else if(n.id==="linux"){
-    h+="<h3>Estado</h3>"+L("Túnel SSH",T&&T.ssh_tunel!=null?(T.ssh_tunel?"ssh.exe activo":"sin proceso ssh"):"—",T&&T.ssh_tunel?"on":"off")+'<div class="off">Estado deducido del proceso ssh.exe en Windows.</div>';
+    h+="<h3>Estado</h3>"+L("Túnel SSH",T&&T.ssh_tunel!=null?(T.ssh_tunel?"ssh.exe activo":"sin proceso ssh"):"—",T&&T.ssh_tunel?"on":"off")+'<div class="off">Estado deducido del proceso ssh.exe en Windows. Frente: Técnico / Sistemas.</div>';
   }else if(n.id==="nube"){
-    h+="<h3>Servicios</h3>"+L("fran-barbe.pages.dev","Cloudflare Pages")+L("onrad4r-estudio-catalogo","GitHub Pages")+L("Supabase","tubvnxcuwtnyfckkqtpk")+L("ntfy.sh","canal de telemetría",T&&!stale()?"on":"off");
+    h+="<h3>Servicios</h3>"+L("fran-barbe.pages.dev","Cloudflare Pages")+L("onrad4r-estudio-catalogo","GitHub Pages")+L("radar-centro-mando","GitHub Pages")+L("Supabase","tubvnxcuwtnyfckkqtpk")+L("ntfy.sh","canal de telemetría",T&&!stale()?"on":"off");
+    h+='<h3>Directorio rápido</h3><div class="app-links"><a class="app-btn" href="https://fran-barbe.pages.dev" target="_blank" rel="noopener noreferrer">💈 Cliente</a><a class="app-btn" href="https://fran-barbe.pages.dev/barbero" target="_blank" rel="noopener noreferrer">💈 Barbero</a><a class="app-btn repo" href="https://github.com/beymarjhosrtcarrasquilla-hash/barberia-turnos" target="_blank" rel="noopener noreferrer">📦 Repo FB</a></div><button class="act" id="openAppsFromInsp" type="button">🚀 Abrir Directorio completo</button>';
   }else if(n.id==="tg"){h+="<h3>Canal</h3>"+L("Bot","@Rad4r2076_bot")+L("Contenido","solo entregables finales");}
   else if(n.id==="ceo"){h+="<h3>Rol</h3><div>Control y decisiones. Emite misiones por Telegram/Drive.</div>";}
-  else if(n.id==="cio"){h+="<h3>Rol</h3><div>Traduce órdenes y las enruta al modelo/herramienta adecuados.</div>";}
+  else if(n.id==="cio"){h+="<h3>Rol y Frentes</h3><div>Traduce órdenes y enruta según el frente operativo:</div>"+L("Programador de Apps","portales, vistas, botones, catálogo")+L("Técnico / Sistemas","red, entorno, SSH, sensores, despliegue");}
   h+="<h3>Últimos flujos bilaterales</h3>"+flowHtml(n.id);
   h+=`<button class="act" id="reqUpd">⟳ Solicitar actualización inmediata</button>`;
   $("ibody").innerHTML=h;
+  if($("openAppsFromInsp"))$("openAppsFromInsp").onclick=()=>$("appsPanel").classList.add("open");
   $("reqUpd").onclick=async()=>{try{await fetch(`${NTFY}/${TOPIC}-cmd`,{method:"POST",body:"refresh "+Date.now()});toast("Solicitud enviada · llegará en ≤20 s");}catch(e){toast("No se pudo enviar (¿sin red?)")}};
 }
 
