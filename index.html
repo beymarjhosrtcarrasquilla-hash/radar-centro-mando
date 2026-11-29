@@ -356,8 +356,8 @@ const OFFICE_ROLES={
     {name:"GitHub / Pages / Supabase",desc:"Repositorios, CI/CD, Cloudflare Pages y base de datos",tag:"stack"}
    ],
    links:[
-    {label:"📓 Abrir Cuaderno",url:"https://docs.google.com/document/d/1N-NvavopqvA-u_RgAsIEy0Yhva2lfc1qH0oWTm--q-8/edit",nb:1},
-    {label:"📓 Cuaderno Sistemas",url:"https://gemini.google.com/notebook/1a256835-0c08-4d3b-87f1-ee5ab272d7f8",nb:1}
+    {label:"📓 Abrir Cuaderno",url:"https://gemini.google.com/notebook/1a256835-0c08-4d3b-87f1-ee5ab272d7f8",nb:1},
+    {label:"📄 Doc Programador",url:"https://docs.google.com/document/d/1N-NvavopqvA-u_RgAsIEy0Yhva2lfc1qH0oWTm--q-8/edit",nb:1}
    ]
   },
   {
@@ -621,7 +621,7 @@ const MD_EMOS=[
 const MD_PANS=[
   {id:"estudio",ic:"📚",lbl:"Estudio",sub:"U / Código / Docs"},
   {id:"trabajo_rad4r",ic:"👕",lbl:"ON RAD4R",sub:"DTF / Radar"},
-  {id:"trabajo_domi",ic:"🏍️",lbl:"Trabajo / GN 125",sub:"Domis / Soporte"},
+  {id:"trabajo_domi",ic:"🏍️",lbl:"Trabajo / GN 125",sub:"Domis / Soporte / Apps"},
   {id:"musica",ic:"🎹",lbl:"Música",sub:"Beats / Escalas"},
   {id:"amigos",ic:"🤝",lbl:"Amigos",sub:"Rotación social"},
   {id:"deporte",ic:"🏀",lbl:"Deporte",sub:"Físico / Natación"},
@@ -643,7 +643,8 @@ const MD_SUBS={
   ],
   trabajo_domi:[
     {id:"domicilios",lbl:"📦 Domicilios / Encomiendas Cali"},
-    {id:"soporte",lbl:"🛡 Soporte Técnico PC"}
+    {id:"soporte",lbl:"🛡 Soporte Técnico PC"},
+    {id:"vibe_coding",lbl:"💻 Vibe Coding / Realización de Apps"}
   ],
   musica:[
     {id:"prod",lbl:"🎛 Beats FL Studio / BandLab"},
@@ -725,7 +726,7 @@ const MD_NOTEBOOKS=[
   {lbl:"👑 CEO",url:"https://gemini.google.com/notebook/dc93a1f9-196f-488f-b9ab-f3d033eb5819"},
   {lbl:"🧭 CIO",url:"https://gemini.google.com/notebook/2eb0fa51-9560-4d19-9ad7-834d1cbc77c1"},
   {lbl:"🛠 Radar/Sist.",url:"https://gemini.google.com/notebook/1a256835-0c08-4d3b-87f1-ee5ab272d7f8"},
-  {lbl:"💻 Prog.",url:"https://docs.google.com/document/d/1N-NvavopqvA-u_RgAsIEy0Yhva2lfc1qH0oWTm--q-8/edit"},
+  {lbl:"💻 Prog.",url:"https://gemini.google.com/notebook/1a256835-0c08-4d3b-87f1-ee5ab272d7f8"},
   {lbl:"🎨 ON RAD4R",url:"https://gemini.google.com/notebook/83f564d9-7ca0-4dfa-887a-8536b1018a4c"},
   {lbl:"🗄 Drive",url:"https://gemini.google.com/notebook/d607dde7-7f14-4312-aad4-c16985bffbb1"}
 ];
@@ -781,10 +782,18 @@ function computeVerdict(){
     v.tools=["Photopea / Canva","Plancha / DTF 58cm","@Rad4r2076_bot"];
     v.steps=["Prepara arte 1080x1920 o pliego DTF 100x58 cm.","Si es automatización/posteo, despacha a Radar.","Registra costos e inventario en Wallet."];
   }else if(pan==="trabajo_domi"){
-    v.t=sub==="soporte"?"Soporte Técnico / Mantenimiento PC":"Turnos Domicilios / Encomiendas GN 125";
-    v.d=sub==="soporte"?"Diagnóstico limpio y registro en Bitácora Técnica.":"Ruta eficiente en Cali minimizando km muertos.";
-    v.tools=sub==="soporte"?["Toolkit / Multímetro","Antivirus / CLI","Wallet"]:["Suzuki GN 125","Google Maps","Wallet (Nequi/Efec.)"];
-    v.steps=sub==="soporte"?["Diagnostica hardware/SO y respalda datos.","Aplica mantenimiento y prueba térmica.","Registra cobro en Wallet."]:["Revisa gasolina, cadena y llantas.","Agrupa zonas (Siloé, Cll 5, Jardín Plaza).","Anota producido en Wallet al cerrar."];
+    if(sub==="vibe_coding"){
+      v.t="Vibe Coding: Construcción y Ajuste de Apps Web";
+      v.d="Avanza en tus aplicaciones web (Cloudflare Pages, GitHub Pages y Supabase) despachando desde tu cuaderno de Gemini con Radar.";
+      v.tools=["Cuaderno Gemini","Radar / Antigravity","GitHub / Cloudflare / Supabase"];
+      v.steps=["Abre el cuaderno de Gemini del Programador y define el alcance.","Construye o ajusta el módulo web y verifica en local/preview.","Haz git push, actualiza sw.js si aplica y valida HTTP 200."];
+      v.link={label:"📓 Abrir Cuaderno Programador (Gemini)",url:"https://gemini.google.com/notebook/1a256835-0c08-4d3b-87f1-ee5ab272d7f8"};
+    }else{
+      v.t=sub==="soporte"?"Soporte Técnico / Mantenimiento PC":"Turnos Domicilios / Encomiendas GN 125";
+      v.d=sub==="soporte"?"Diagnóstico limpio y registro en Bitácora Técnica.":"Ruta eficiente en Cali minimizando km muertos.";
+      v.tools=sub==="soporte"?["Toolkit / Multímetro","Antivirus / CLI","Wallet"]:["Suzuki GN 125","Google Maps","Wallet (Nequi/Efec.)"];
+      v.steps=sub==="soporte"?["Diagnostica hardware/SO y respalda datos.","Aplica mantenimiento y prueba térmica.","Registra cobro en Wallet."]:["Revisa gasolina, cadena y llantas.","Agrupa zonas (Siloé, Cll 5, Jardín Plaza).","Anota producido en Wallet al cerrar."];
+    }
   }else if(pan==="musica"){
     v.flow=["inicio","emocion","panorama","contexto","accion","social","cierre"];
     v.t=`Sesión Musical: ${mRot.inst} (${mRot.key})`;
@@ -829,6 +838,8 @@ function tycoonRouteForCurrent(){
   }
   if(pan==="trabajo_rad4r")
     return {label:"CEO ➔ CIO ➔ Radar ➔ Diseñador ON RAD4R",chain:["👑 CEO","🧭 CIO","🛠 Radar","🎨 Diseñador"],nodes:["ceo","cio","windows","taller"],roles:["ceo_dir","cio_arq","radar","disenador"],pipes:["ceo-cio","cio-radar","radar-taller"],col:"#ff4fd8"};
+  if(pan==="trabajo_domi"&&sub==="vibe_coding")
+    return {label:"CEO ➔ CIO ➔ Programador de Aplicaciones (Radar)",chain:["👑 CEO","🧭 CIO","💻 Programador"],nodes:["ceo","cio","windows"],roles:["ceo_dir","cio_arq","radar","dev"],pipes:["ceo-cio","cio-radar"],col:"#4fc3ff"};
   if(pan==="trabajo_domi"&&sub==="soporte")
     return {label:"CEO ➔ CIO ➔ Radar / Técnico Sistemas",chain:["👑 CEO","🧭 CIO","🛡 Técnico"],nodes:["ceo","cio","windows"],roles:["ceo_dir","cio_arq","radar","tecnico"],pipes:["ceo-cio","cio-radar"],col:"#39ff88"};
   return {label:"CEO ➔ Telegram (Ejecución Inmediata)",chain:["👑 CEO","✈ Telegram"],nodes:["ceo","telegram"],roles:["ceo_dir","tg_hub"],pipes:["ceo-tg"],col:"#39ff88"};
@@ -866,6 +877,7 @@ function runNoSeQueHacer(rawTxt){
   if(raw.includes("rad4r")||raw.includes("camisa")||raw.includes("dtf")||raw.includes("diseñ")){mdState.pan="trabajo_rad4r";mdState.sub="diseno";}
   else if(raw.includes("domi")||raw.includes("encomienda")){mdState.pan="trabajo_domi";mdState.sub="domicilios";}
   else if(raw.includes("soporte")||raw.includes("pc")){mdState.pan="trabajo_domi";mdState.sub="soporte";}
+  else if(raw.includes("vibe")||raw.includes("app")||raw.includes("web")){mdState.pan="trabajo_domi";mdState.sub="vibe_coding";}
   else if(raw.includes("tarea")||raw.includes("estudi")||raw.includes("parcial")||raw.includes("java")||raw.includes("calculo")){mdState.pan="estudio";mdState.sub=raw.includes("calculo")?"math":"prog";}
   else if(raw.includes("amig")||raw.includes("salir")||raw.includes("parche")){mdState.pan="amigos";mdState.sub="rotacion";}
   else if(raw.includes("music")||raw.includes("piano")||raw.includes("beat")||raw.includes("rap")){mdState.pan="musica";mdState.sub="practica";}
@@ -934,6 +946,7 @@ function renderMarco(){
     <div class="m-verdict-d">${esc(v.d)}</div>
     <div class="m-tools">${v.tools.map(t=>`<span class="m-tool">${esc(t)}</span>`).join("")}</div>
     <ol class="m-steps">${v.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+    ${v.link?`<a class="btn-ext" style="margin-top:7px" href="${v.link.url}" target="_blank" rel="noopener">${esc(v.link.label)}</a>`:""}
   </div>`;
 
   // Extras Cali / Rotación Social / Música
