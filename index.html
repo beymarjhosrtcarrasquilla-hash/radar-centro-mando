@@ -64,6 +64,16 @@ canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;c
 .tool-tag.off{border-color:var(--line);color:var(--dim)}
 .tool-tag.link{border-color:var(--amb);color:var(--amb)}
 .tele-box{background:#0b1020;border:1px solid var(--line);padding:6px 8px;margin-top:8px}
+.quota-box{background:#090f1e;border:1px solid var(--line);padding:6px 8px;margin:6px 0 8px}
+.quota-head{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;margin-bottom:5px;padding-bottom:4px;border-bottom:1px dashed var(--line)}
+.quota-pools{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.quota-pool{background:#0d1428;border:1px solid var(--line);border-left:3px solid var(--dim);padding:4px 6px}
+.quota-pool.ok{border-left-color:var(--grn)}.quota-pool.busy{border-left-color:var(--amb)}.quota-pool.lim{border-left-color:var(--red)}
+.quota-pname{font-size:10px;font-weight:bold;color:var(--txt)}
+.quota-psub{font-size:9px;color:var(--dim)}
+.quota-pval{font-size:10px;font-weight:bold;margin-top:2px}
+.quota-pval.ok{color:var(--grn)}.quota-pval.busy{color:var(--amb)}.quota-pval.lim{color:var(--red)}.quota-pval.idle{color:var(--dim)}
+.quota-meta{font-size:9.5px;color:var(--dim);margin-top:4px}
 .row{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:2px 0}
 .on{color:var(--grn)}.off{color:var(--dim)}.warn{color:var(--red)}
 button.act{margin-top:10px;width:100%;background:#1a2540;color:var(--grn);border:2px solid var(--grn);padding:8px;font:inherit;font-weight:bold;cursor:pointer}
@@ -1004,6 +1014,7 @@ function setRoute(rt){
   activeRoute=rt;
   const pill=$("routePill");
   if(rt){
+    if(T&&rt.roles&&rt.roles.includes("radar"))updateRadarQuota(T,T,"Ruta despachada");
     $("routeTxt").textContent="🧭 "+rt.label;
     pill.style.borderColor=rt.col;
     pill.classList.add("open");
@@ -1033,13 +1044,89 @@ function nodeMatches(id){
   return PIPES.some(p=>pipeMatches(p)&&(p.a===id||p.b===id));
 }
 
+/* ---------- estado de cuotas y modelos (solo por eventos) ---------- */
+const QUOTA_RE=/429|resource_exhausted|quota|cuota|l[ií]mite|agotad|rate.?limit/i;
+const CLAUDE_RE=/claude|sonnet|opus|anthropic/i;
+const GOOGLE_RE=/gemini|antigravity|flash|google/i;
+let radarQuota={init:false,model:"—",google:"Disponible",claude:"Disponible",trigger:"En espera",ts:0};
+try{const q=JSON.parse(localStorage.getItem("radar_quota_state")||"null");if(q&&q.init)radarQuota=q}catch(e){}
+function normPoolState(v){
+  if(!v)return null;
+  const s=String(v).toLowerCase();
+  if(/l[ií]mite|agotad|error|429|exhaust/.test(s))return "Límite / Agotada";
+  if(/activo|ocupado|ejecut|uso|busy/.test(s))return "Activo";
+  if(/dispon|libre|ok|ready/.test(s))return "Disponible";
+  return null;
+}
+function poolMeta(st){
+  if(st==="Límite / Agotada")return{short:"Límite",cls:"lim",col:"#ff4d4d"};
+  if(st==="Activo")return{short:"Activo",cls:"busy",col:"#ffb300"};
+  if(st==="Disponible")return{short:"Disponible",cls:"ok",col:"#39ff88"};
+  return{short:"—",cls:"idle",col:"#7a88b0"};
+}
+function updateRadarQuota(prev,next,forcedTrigger){
+  if(!next)return false;
+  const prevM=prev?prev.mision_actual:"",nextM=next.mision_actual||"";
+  const prevE=prev?prev.estado_radar:"",nextE=next.estado_radar||"";
+  const prevMod=prev?(prev.modelo_actual||prev.modelo||prev.model||""):"",nextMod=next.modelo_actual||next.modelo||next.model||"";
+  const lastFlow=(next.flujos_recientes&&next.flujos_recientes.length)?next.flujos_recientes[next.flujos_recientes.length-1]:null;
+  const errTxt=[next.error,next.ultimo_error,next.limite_cuota,lastFlow?lastFlow.detalle:"",nextM].filter(Boolean).join(" ");
+  const hasErr=nextE==="error"||nextE==="limite_cuota"||!!next.limite_cuota||!!next.error||QUOTA_RE.test(errTxt);
+  const missionChanged=(prevM!==nextM)||(prevE!==nextE);
+  const modelChanged=prevMod!==nextMod;
+  const hasExplicit=!!(next.cuotas||next.cuota_google||next.cuota_claude);
+  if(radarQuota.init&&!forcedTrigger&&!missionChanged&&!modelChanged&&!hasExplicit&&!hasErr)return false;
+
+  let g=normPoolState((next.cuotas&&next.cuotas.google)||next.cuota_google)||radarQuota.google||"Disponible";
+  let c=normPoolState((next.cuotas&&next.cuotas.claude)||next.cuota_claude)||radarQuota.claude||"Disponible";
+  const modHint=nextMod||(CLAUDE_RE.test(nextM)?"claude":GOOGLE_RE.test(nextM)?"gemini":"");
+  const targetPool=CLAUDE_RE.test(modHint||errTxt)?"claude":"google";
+
+  if(hasErr){
+    if(targetPool==="claude")c="Límite / Agotada";
+    else g="Límite / Agotada";
+  }else if(!hasExplicit){
+    if(nextE&&nextE!=="libre"){
+      if(targetPool==="claude"){c="Activo";if(g==="Activo")g="Disponible"}
+      else{g="Activo";if(c==="Activo")c="Disponible"}
+    }else if(nextE==="libre"){
+      if(g==="Activo")g="Disponible";
+      if(c==="Activo")c="Disponible";
+    }
+  }
+  const trigger=forcedTrigger||(hasErr?"Límite / fallo de cuota":missionChanged?(nextE==="libre"?"Misión finalizada":"Misión despachada / cambio"):"Estado inicial");
+  radarQuota={
+    init:true,
+    model:nextMod||(CLAUDE_RE.test(nextM)?"Claude (Sonnet/Opus)":GOOGLE_RE.test(nextM)?"Gemini / Flash":(nextE&&nextE!=="libre"?"Gemini / Agy":"—")),
+    google:g,
+    claude:c,
+    trigger,
+    ts:next.epoch||Math.floor(Date.now()/1000)
+  };
+  try{localStorage.setItem("radar_quota_state",JSON.stringify(radarQuota))}catch(e){}
+  return true;
+}
+function getRadarLive(){
+  const g=radarQuota.google,c=radarQuota.claude;
+  let est="Sin datos",col="#7a88b0",cls="off";
+  if(T){
+    if(g==="Límite / Agotada"&&c==="Límite / Agotada"){est="Límite / Agotada";col="#ff4d4d";cls="warn"}
+    else if(T.estado_radar==="error"||T.estado_radar==="limite_cuota"){est="Límite / Agotada";col="#ff4d4d";cls="warn"}
+    else if(stale()){est="Congelado";col="#ffb300";cls="off"}
+    else if(T.estado_radar==="libre"){est="Disponible";col="#39ff88";cls="on"}
+    else{est="Activo";col="#ffb300";cls="on"}
+  }
+  return{est,col,cls,model:radarQuota.model||"—",google:g,claude:c,trigger:radarQuota.trigger,ts:radarQuota.ts};
+}
+
 /* ---------- telemetria en vivo (ntfy SSE + polling de respaldo) ---------- */
 function ingest(msg){
   try{const d=typeof msg==="string"?JSON.parse(msg):msg;if(!d||d.epoch==null)return;
-    if(T&&d.epoch<T.epoch)return;T=d;lastRx=d.epoch;try{localStorage.setItem("radar_last",JSON.stringify(d))}catch(e){}
-    if(sel)renderInsp();}catch(e){}
+    if(T&&d.epoch<T.epoch)return;const prev=T;T=d;lastRx=d.epoch;try{localStorage.setItem("radar_last",JSON.stringify(d))}catch(e){}
+    const qChanged=updateRadarQuota(prev,d);
+    if(sel&&(qChanged||sel!=="windows"||selRole!=="radar"))renderInsp();}catch(e){}
 }
-try{const c=JSON.parse(localStorage.getItem("radar_last")||"null");if(c){T=c;lastRx=c.epoch}}catch(e){}
+try{const c=JSON.parse(localStorage.getItem("radar_last")||"null");if(c){T=c;lastRx=c.epoch;if(!radarQuota.init)updateRadarQuota(null,c)}}catch(e){}
 async function poll(){
   try{const r=await fetch(`${NTFY}/${TOPIC}/json?poll=1&since=latest`,{cache:"no-store"});
     const tx=await r.text();tx.split("\n").filter(Boolean).forEach(l=>{try{const m=JSON.parse(l);if(m.event==="message")ingest(m.message)}catch(e){}})}catch(e){}
@@ -1191,6 +1278,18 @@ function renderInsp(){
     }
     const r=roles.find(x=>x.id===selRole)||roles[0];
     h+=`<div class="role-box"><div class="role-box-head">${r.ic} ${esc(r.title)}</div><div class="role-box-desc">${esc(r.desc)}</div>`;
+    if(r.id==="radar"){
+      const ql=getRadarLive(),gm=poolMeta(ql.google),cm=poolMeta(ql.claude);
+      const qTime=ql.ts?new Date(ql.ts*1000).toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"}):"—";
+      h+=`<div class="quota-box">
+        <div class="quota-head"><span>Estado en vivo: <b class="${ql.cls}">${esc(ql.est)}</b></span><span class="off">Mod: <b style="color:var(--cy)">${esc(ql.model)}</b></span></div>
+        <div class="quota-pools">
+          <div class="quota-pool ${gm.cls}"><div class="quota-pname">Google</div><div class="quota-psub">Gemini / Agy / Flash</div><div class="quota-pval ${gm.cls}">${esc(ql.google)}</div></div>
+          <div class="quota-pool ${cm.cls}"><div class="quota-pname">Claude</div><div class="quota-psub">Sonnet / Opus</div><div class="quota-pval ${cm.cls}">${esc(ql.claude)}</div></div>
+        </div>
+        <div class="quota-meta">Evento: ${esc(ql.trigger)} · ${qTime}</div>
+      </div>`;
+    }
     if(r.apps&&r.apps.length){
       h+=r.apps.map(a=>`<div class="app-card"><div class="app-head"><span class="app-name">${esc(a.name)}</span><span class="app-tag">${esc(a.tag)}</span></div><div class="app-desc">${esc(a.desc)}</div><div class="app-links">${a.links.map(l=>`<a class="app-btn ${l.repo?"repo":""}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join("")}</div></div>`).join("");
     }
@@ -1259,6 +1358,24 @@ function drawRoleDesk(officeId,r,rx,ry,rw,rh,accent,liveOn){
   const maxC=Math.max(10,Math.floor((rw-14)/5.4));
   txt(r.short.slice(0,maxC),tx,ry+16,inRt?activeRoute.col:active?"#ffb300":"#d7e0ff",9.5,"left");
   txt(r.tag,tx,ry+28,accent,8,"left");
+  if(r.id==="radar"&&rh>=150){
+    const ql=getRadarLive(),gm=poolMeta(ql.google),cm=poolMeta(ql.claude);
+    const bx=rx+7,bw=rw-14;
+    px(bx,ry+44,bw,32,"#090f1e");
+    cx.strokeStyle="#26304a";cx.lineWidth=1;cx.strokeRect(bx,ry+44,bw,32);
+    txt("● "+ql.est.toUpperCase().slice(0,16),bx+5,ry+53,ql.col,8,"left");
+    txt(("MOD: "+ql.model).slice(0,22),bx+5,ry+67,ql.model==="—"?"#7a88b0":"#d7e0ff",7.2,"left");
+    const drawPool=(py,name,sub,meta)=>{
+      px(bx,py,bw,28,"#090f1e");
+      px(bx,py,3,28,meta.col);
+      cx.strokeStyle="#26304a";cx.lineWidth=1;cx.strokeRect(bx,py,bw,28);
+      txt(name,bx+7,py+9,"#d7e0ff",7.5,"left");
+      txt(meta.short,bx+bw-5,py+9,meta.col,7.5,"right");
+      txt(sub,bx+7,py+20,"#7a88b0",6.8,"left");
+    };
+    drawPool(ry+81,"GOOGLE","Gemini·Agy·Flash",gm);
+    drawPool(ry+113,"CLAUDE","Sonnet·Opus",cm);
+  }
   const t1=(r.tools[0]?r.tools[0].name:"").slice(0,maxC+2);
   const t2=(r.tools[1]?r.tools[1].name:"").slice(0,maxC+2);
   const t3=(r.tools[2]?r.tools[2].name:"").slice(0,maxC+2);
