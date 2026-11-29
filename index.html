@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Centro de Mando RADAR · Tycoon v2.6</title>
+<title>Centro de Mando RADAR · Tycoon v3.0</title>
 <meta name="theme-color" content="#0b0e17">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -69,33 +69,54 @@ canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;c
 button.act{margin-top:10px;width:100%;background:#1a2540;color:var(--grn);border:2px solid var(--grn);padding:8px;font:inherit;font-weight:bold;cursor:pointer}
 button.act:active{background:var(--grn);color:#000}
 .bar{height:10px;background:#0a0f1c;border:1px solid var(--line);margin:3px 0}.bar>div{height:100%;background:var(--grn)}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000;border:2px solid var(--grn);padding:6px 12px;display:none;z-index:9;font-size:12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000;border:2px solid var(--grn);padding:6px 12px;display:none;z-index:11;font-size:12px}
 #install{display:none;color:var(--amb);border-color:var(--amb);background:#000;font:inherit;cursor:pointer}
+.btn-dock{background:#15223d;border:2px solid var(--cy);color:var(--cy);font:inherit;font-size:12px;font-weight:bold;padding:5px 10px;cursor:pointer;pointer-events:auto;white-space:nowrap}
+.btn-dock:hover,.btn-dock.active{background:var(--cy);color:#000}
+#dock{position:fixed;left:0;top:0;bottom:0;width:min(390px,100%);background:var(--panel);border-right:2px solid var(--cy);padding:12px;overflow:auto;transform:translateX(-100%);transition:transform .2s;font-size:12px;z-index:10;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#dock.open{transform:none}
+#dock h2{margin:0 0 2px;font-size:15px;color:var(--cy)}
+#dock .x{position:absolute;right:10px;top:8px;background:none;border:2px solid var(--line);color:var(--txt);cursor:pointer;font:inherit;padding:2px 6px}
+.dock-sub{color:var(--dim);font-size:11px;margin-bottom:10px}
+.dock-cat{margin-top:12px;margin-bottom:6px;font-size:11px;font-weight:bold;color:var(--amb);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.dock-grid{display:flex;flex-direction:column;gap:5px}
+.dock-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0d1326;border:1px solid var(--line);padding:7px 9px;color:var(--txt);text-decoration:none;cursor:pointer;font:inherit;font-size:11px;text-align:left;width:100%}
+.dock-item:hover{border-color:var(--cy);background:#15223d}
+.dock-item.copy:hover{border-color:var(--grn)}
+.dock-lbl{font-weight:bold;color:var(--txt);display:block}
+.dock-meta{font-size:10px;color:var(--dim);display:block;word-break:break-all}
+.dock-act{font-size:10px;padding:2px 6px;border:1px solid var(--cy);color:var(--cy);white-space:nowrap}
+.dock-item.copy .dock-act{border-color:var(--grn);color:var(--grn)}
+.quick-bar{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 4px}
 .t-short,.mob-only,#mobActions{display:none}
-@media(max-width:640px){
-  .hud{top:6px;left:6px;right:6px;gap:4px;flex-wrap:wrap;align-items:center}
-  .hud .card{padding:4px 7px;font-size:11px;white-space:nowrap}
-  .t-full,.t-ver,.beat-detail{display:none}
+@media(max-width:768px){
+  .hud{top:4px;left:4px;right:4px;gap:3px;flex-wrap:wrap;align-items:center}
+  .hud .card,.btn-dock{padding:3px 6px;font-size:11px;white-space:nowrap}
+  .t-full,.beat-detail{display:none}
   .t-short{display:inline}
+  .t-ver{font-size:10px}
   #beat{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:center}
-  .badge{padding:1px 6px}
+  .badge{padding:1px 5px;font-size:10px}
   .mob-only{display:inline-flex;align-items:center;justify-content:center;color:var(--cy);cursor:pointer;font:inherit}
-  .flt-bar{width:100%;overflow-x:auto;flex-wrap:nowrap}
-  .leg{display:none;position:fixed;top:82px;right:6px;left:6px;z-index:6;flex-wrap:wrap;gap:8px;white-space:normal}
+  .flt-bar{width:100%;overflow-x:auto;flex-wrap:nowrap;padding:2px 4px;gap:3px;scrollbar-width:none}
+  .flt-bar::-webkit-scrollbar{display:none}
+  .flt-btn{padding:2px 6px;font-size:10px}
+  .leg{display:none;position:fixed;top:64px;right:4px;left:4px;z-index:6;flex-wrap:wrap;gap:8px;white-space:normal}
   .leg.open{display:flex}
-  #install{position:fixed;top:82px;right:6px;z-index:6}
-  #layers{display:none;left:6px;right:6px;bottom:48px;z-index:6;padding:8px 10px}
+  #install{position:fixed;top:64px;right:4px;z-index:6}
+  #layers{display:none;left:4px;right:4px;bottom:44px;z-index:6;padding:8px 10px}
   #layers.open{display:flex}
-  #mobActions{display:flex;position:fixed;right:6px;bottom:8px;gap:6px;z-index:4}
-  #mobActions .card{padding:6px 10px;font-size:12px;color:var(--txt);cursor:pointer;font:inherit}
+  #mobActions{display:flex;position:fixed;right:4px;bottom:6px;gap:5px;z-index:4}
+  #mobActions .card{padding:5px 8px;font-size:11px;color:var(--txt);cursor:pointer;font:inherit}
 }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="hud">
-  <div class="card"><span class="title">▣ <span class="t-full">CENTRO DE MANDO RADAR · ON RAD4R</span><span class="t-short">RADAR</span></span> <span class="t-ver" style="color:var(--dim)">v2.6</span></div>
+<div class="hud" id="hudBar">
+  <div class="card"><span class="title">▣ <span class="t-full">CENTRO DE MANDO RADAR · ON RAD4R</span><span class="t-short">RADAR</span></span> <span class="t-ver" style="color:var(--dim)">v3.0</span></div>
   <div class="card" id="beat"><span class="badge wait">Esperando latido…</span></div>
+  <button class="btn-dock" id="btnDock" type="button">⚡ Dock</button>
   <div class="flt-bar" id="fltBar">
     <button class="flt-btn active" type="button" data-flt="all">🌐 Todo el Flujo</button>
     <button class="flt-btn" type="button" data-flt="tg">✈ Conexiones Telegram</button>
@@ -106,6 +127,12 @@ button.act:active{background:var(--grn);color:#000}
   <button class="card mob-only" id="btnLeg" type="button">☰</button>
   <button class="card" id="install">⬇ Instalar app</button>
 </div>
+<aside id="dock" aria-label="Dock de Lanzamiento Rápido">
+  <button class="x" id="dx" type="button">✕</button>
+  <h2>⚡ DOCK DE LANZAMIENTO</h2>
+  <div class="dock-sub">Acceso 1 clic · Split-Screen &amp; Copia rápida</div>
+  <div id="dbody"></div>
+</aside>
 <div class="card" id="layers">
   <label><input type="checkbox" id="lyInfra" checked> Capa infraestructura (SSH · QA · Telemetría)</label>
   <label><input type="checkbox" id="lyPart" checked> Partículas animadas</label>
@@ -148,7 +175,7 @@ const OFFICE_ROLES={
    title:"CEO (Mente Original — Exterior)",
    desc:"Persona humana fuera de las máquinas: da órdenes, aprueba lotes/pedidos y recibe resúmenes y entregables finales por Telegram o CIO.",
    tools:[
-    {name:"@Rad4r2076_bot (Telegram)",desc:"Canal directo de órdenes, alertas y entregas finales",tag:"hub"},
+    {name:"@Rad4r2076_bot (Telegram)",desc:"Canal directo de órdenes, alertas y entregas finales",tag:"abrir",url:"https://t.me/Rad4r2076_bot"},
     {name:"get-more-perspectives",desc:"Análisis multi-ángulo para decisiones críticas",tag:"skill"},
     {name:"focus-my-energy",desc:"Priorización y foco operativo del ecosistema",tag:"skill"},
     {name:"generate-fresh-ideas",desc:"Ideación estratégica y nuevas líneas de negocio",tag:"skill"},
@@ -176,7 +203,7 @@ const OFFICE_ROLES={
    title:"Telegram Hub (@Rad4r2076_bot)",
    desc:"Puente central de comunicación humana con Beymar. Centraliza órdenes, respuestas de Radar, alertas térmicas (>65°C), boletines OSINT, renders/previews DTF y avisos de Apps.",
    tools:[
-    {name:"CEO ↔ Telegram",desc:"Órdenes directas, alertas y entrega de resultados finales",tag:"bilateral"},
+    {name:"CEO ↔ Telegram",desc:"Órdenes directas, alertas y entrega de resultados finales",tag:"abrir",url:"https://t.me/Rad4r2076_bot"},
     {name:"Agente Radar ↔ Telegram",desc:"tg_agent.py: recepción de misiones y respuestas",live:"tg"},
     {name:"Vigilante Térmico → Telegram",desc:"Alertas inmediatas si temperatura > 65 °C",live:"vigilante_termico.py"},
     {name:"OSINT / Scout → Telegram",desc:"Boletines y hallazgos de Linux Mint",live:"explorador_scout.py"},
@@ -304,9 +331,10 @@ const OFFICE_ROLES={
    desc:"Repositorio documental central: CIO publica 01_Misiones, Radar lee misiones y sube 02_Resultados, Diseñador lee artes y guarda pliegos DTF, Linux Mint guarda informes OSINT.",
    tools:[
     {name:"C:\\Users\\beyma\\Mi unidad",desc:"Raíz local sincronizada de Google Drive",tag:"ruta",copy:"C:\\Users\\beyma\\Mi unidad"},
-    {name:"01_Misiones",desc:"Publicadas por CIO / Orquestador; leídas por Radar",tag:"entrada"},
-    {name:"02_Resultados",desc:"Entregables definitivos subidos por Agente Radar",tag:"salida"},
-    {name:"tienda_ropa/",desc:"artes_limpios/ y pliegos_dtf_imprimir/ (Taller)",tag:"DTF"},
+    {name:"01_Misiones",desc:"Publicadas por CIO / Orquestador; leídas por Radar",tag:"copiar",copy:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\01_Misiones"},
+    {name:"02_Resultados",desc:"Entregables definitivos subidos por Agente Radar",tag:"copiar",copy:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\02_Resultados"},
+    {name:"tienda_ropa/",desc:"artes_limpios/ y pliegos_dtf_imprimir/ (Taller)",tag:"copiar",copy:"C:\\Users\\beyma\\Mi unidad\\areas\\personales\\Archivo_Antigravity_Historico\\fabrica_contenido\\tienda_ropa"},
+    {name:"Google Drive Web",desc:"Abrir Mi unidad en el navegador",tag:"abrir",url:"https://drive.google.com/drive/my-drive"},
     {name:"curador_archivist.py",desc:"Clasificación y orden automático de archivos",live:"curador_archivist.py"}
    ]
   }
@@ -317,7 +345,7 @@ const OFFICE_ROLES={
    title:"Nube & Apps (Producción)",
    desc:"Infraestructura cloud operada por Programador y vigilada por Centinela QA. FrankBarber y Tienda envían notificaciones de citas/pedidos a Telegram.",
    tools:[
-    {name:"Supabase (DB + Auth)",desc:"Proyecto tubvnxcuwtnyfckkqtpk",tag:"DB+Auth"},
+    {name:"Supabase (DB + Auth)",desc:"Proyecto tubvnxcuwtnyfckkqtpk",tag:"abrir",url:"https://supabase.com/dashboard/project/tubvnxcuwtnyfckkqtpk"},
     {name:"Cloudflare Pages",desc:"fran-barbe.pages.dev (citas → Telegram)",tag:"abrir",url:"https://fran-barbe.pages.dev"},
     {name:"GitHub Pages",desc:"onrad4r-estudio-catalogo · radar-centro-mando",tag:"abrir",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-centro-mando/"},
     {name:"ntfy.sh",desc:"Bus de telemetría SSE / polling en tiempo real",live:"ntfy"}
@@ -389,6 +417,68 @@ const stale=()=>age()>STALE_S;
 const hot=()=>T&&((T.temperatura_c!=null&&T.temperatura_c>=60)||T.estado_radar==="alerta_termica");
 function ago(s){if(!isFinite(s))return"—";if(s<90)return Math.round(s)+" s";if(s<5400)return Math.round(s/60)+" min";return(s/3600).toFixed(1)+" h"}
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2800)}
+function copyTxt(v){
+  if(!v)return;
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).catch(()=>{})}
+  else{const ta=document.createElement("textarea");ta.value=v;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(ta)}
+  toast("Copiado: "+v);
+}
+
+/* ---------- Dock de Lanzamiento Rápido v3.0 ---------- */
+const DOCK_CATS=[
+ {title:"Agentes & Chats",items:[
+  {label:"✈ Telegram Radar (@Rad4r2076_bot)",meta:"Chat directo con el agente",url:"https://t.me/Rad4r2076_bot"},
+  {label:"✨ Gemini Web",meta:"gemini.google.com/app",url:"https://gemini.google.com/app"},
+  {label:"🧪 Google AI Studio",meta:"aistudio.google.com",url:"https://aistudio.google.com/"}
+ ]},
+ {title:"Aplicaciones en Producción & Repos",items:[
+  {label:"💈 FrankBarber — Portal Cliente",meta:"fran-barbe.pages.dev",url:"https://fran-barbe.pages.dev"},
+  {label:"💈 FrankBarber — Portal Barbero",meta:"fran-barbe.pages.dev/barbero",url:"https://fran-barbe.pages.dev/barbero"},
+  {label:"📦 FrankBarber — Repo GitHub",meta:"barberia-turnos",url:"https://github.com/beymarjhosrtcarrasquilla-hash/barberia-turnos"},
+  {label:"📦 Centro de Mando — Repo GitHub",meta:"radar-centro-mando",url:"https://github.com/beymarjhosrtcarrasquilla-hash/radar-centro-mando"},
+  {label:"🎨 ON RAD4R — Estudio/Catálogo",meta:"onrad4r-estudio-catalogo",url:"https://beymarjhosrtcarrasquilla-hash.github.io/onrad4r-estudio-catalogo/"}
+ ]},
+ {title:"Infraestructura & Plataformas (Cuentas Activas)",items:[
+  {label:"🗄 Supabase Dashboard",meta:"Proyecto tubvnxcuwtnyfckkqtpk",url:"https://supabase.com/dashboard/project/tubvnxcuwtnyfckkqtpk"},
+  {label:"☁ Cloudflare Pages",meta:"dash.cloudflare.com",url:"https://dash.cloudflare.com/"},
+  {label:"🐙 GitHub Perfil",meta:"beymarjhosrtcarrasquilla-hash",url:"https://github.com/beymarjhosrtcarrasquilla-hash"},
+  {label:"📁 Google Drive Web",meta:"drive.google.com/drive/my-drive",url:"https://drive.google.com/drive/my-drive"},
+  {label:"📝 Google Keep",meta:"keep.google.com",url:"https://keep.google.com/"},
+  {label:"✅ Google Tasks",meta:"tasks.google.com",url:"https://tasks.google.com/"}
+ ]},
+ {title:"Carpetas Designadas & Comandos (1 clic)",items:[
+  {label:"📥 01_Misiones",meta:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\01_Misiones",copy:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\01_Misiones"},
+  {label:"📤 02_Resultados",meta:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\02_Resultados",copy:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\02_Resultados"},
+  {label:"💈 FrankBarber Local",meta:"C:\\Users\\beyma\\Projects\\Aplicaciones\\barberia-turnos",copy:"C:\\Users\\beyma\\Projects\\Aplicaciones\\barberia-turnos"},
+  {label:"🤖 Radar Bridge Local",meta:"C:\\Users\\beyma\\.telegram_bridge",copy:"C:\\Users\\beyma\\.telegram_bridge"},
+  {label:"🧵 Tienda ON RAD4R",meta:"C:\\Users\\beyma\\Mi unidad\\areas\\personales\\Archivo_Antigravity_Historico\\fabrica_contenido\\tienda_ropa",copy:"C:\\Users\\beyma\\Mi unidad\\areas\\personales\\Archivo_Antigravity_Historico\\fabrica_contenido\\tienda_ropa"},
+  {label:"🔐 SSH Linux Mint",meta:"ssh beymar@192.168.101.32",copy:"ssh beymar@192.168.101.32"}
+ ]}
+];
+function renderDock(){
+  let h="";
+  DOCK_CATS.forEach(c=>{
+    h+=`<div class="dock-cat">${esc(c.title)}</div><div class="dock-grid">`;
+    c.items.forEach(it=>{
+      if(it.url){
+        h+=`<a class="dock-item" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer"><span><span class="dock-lbl">${esc(it.label)}</span><span class="dock-meta">${esc(it.meta)}</span></span><span class="dock-act">↗ abrir</span></a>`;
+      }else{
+        h+=`<button type="button" class="dock-item copy" data-copy="${esc(it.copy)}"><span><span class="dock-lbl">${esc(it.label)}</span><span class="dock-meta">${esc(it.meta)}</span></span><span class="dock-act">📋 copiar</span></button>`;
+      }
+    });
+    h+=`</div>`;
+  });
+  $("dbody").innerHTML=h;
+  $("dbody").querySelectorAll("button[data-copy]").forEach(b=>b.onclick=()=>copyTxt(b.dataset.copy));
+}
+function toggleDock(force){
+  const d=$("dock"),open=force!==undefined?force:!d.classList.contains("open");
+  d.classList.toggle("open",open);$("btnDock").classList.toggle("active",open);
+}
+renderDock();
+$("btnDock").onclick=()=>toggleDock();
+$("dx").onclick=()=>toggleDock(false);
+addEventListener("keydown",e=>{if(e.key==="Escape"){toggleDock(false);$("insp").classList.remove("open")}});
 
 /* ---------- filtros HUD ---------- */
 let activeFilter="all";
@@ -438,7 +528,9 @@ function fitToScreen(){
   let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
   N.forEach(n=>{minX=Math.min(minX,n.x-n.w/2);minY=Math.min(minY,n.y-n.h/2);maxX=Math.max(maxX,n.x+n.w/2);maxY=Math.max(maxY,n.y+n.h/2)});
   const bw=maxX-minX+30,bh=maxY-minY+30,cxW=(minX+maxX)/2,cyW=(minY+maxY)/2;
-  const mob=W<=640,padX=mob?10:36,topH=mob?82:78,botH=mob?50:74;
+  const mob=W<=768,padX=mob?8:36,hud=$("hudBar");
+  const topH=hud?Math.ceil(hud.getBoundingClientRect().bottom)+10:(mob?70:78);
+  const botH=mob?44:74;
   const aw=Math.max(100,W-padX*2),ah=Math.max(100,H-topH-botH);
   cam.z=Math.max(.22,Math.min(1.4,Math.min(aw/bw,ah/bh)));
   cam.x=W/2-cxW*cam.z;cam.y=topH+ah/2-cyW*cam.z;
@@ -496,12 +588,45 @@ function toolStatus(tl,st){
   const v=st[tl.live];
   return{txt:v||"—",cls:v==="activo"?"on":"off"};
 }
+const NODE_QUICK={
+  ceo:[{label:"✈ @Rad4r2076_bot",url:"https://t.me/Rad4r2076_bot"}],
+  telegram:[{label:"✈ Abrir @Rad4r2076_bot",url:"https://t.me/Rad4r2076_bot"}],
+  windows:[
+    {label:"✈ @Rad4r2076_bot",url:"https://t.me/Rad4r2076_bot"},
+    {label:"✨ Gemini Web",url:"https://gemini.google.com/app"},
+    {label:"📋 Bridge Local",copy:"C:\\Users\\beyma\\.telegram_bridge"}
+  ],
+  ssh:[{label:"📋 Copiar SSH",copy:"ssh beymar@192.168.101.32"}],
+  linux:[
+    {label:"📋 Copiar SSH",copy:"ssh beymar@192.168.101.32"},
+    {label:"🗄 Drive Web",url:"https://drive.google.com/drive/my-drive"}
+  ],
+  taller:[
+    {label:"🎨 Estudio ON RAD4R",url:"https://beymarjhosrtcarrasquilla-hash.github.io/onrad4r-estudio-catalogo/"},
+    {label:"📋 Ruta Tienda",copy:"C:\\Users\\beyma\\Mi unidad\\areas\\personales\\Archivo_Antigravity_Historico\\fabrica_contenido\\tienda_ropa"}
+  ],
+  drive:[
+    {label:"🗄 Abrir Drive Web",url:"https://drive.google.com/drive/my-drive"},
+    {label:"📋 01_Misiones",copy:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\01_Misiones"},
+    {label:"📋 02_Resultados",copy:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\02_Resultados"}
+  ],
+  nube:[
+    {label:"💈 FrankBarber",url:"https://fran-barbe.pages.dev"},
+    {label:"💈 Barbero",url:"https://fran-barbe.pages.dev/barbero"},
+    {label:"🗄 Supabase",url:"https://supabase.com/dashboard/project/tubvnxcuwtnyfckkqtpk"},
+    {label:"☁ Cloudflare",url:"https://dash.cloudflare.com/"}
+  ]
+};
 function renderInsp(){
   const n=NB[sel];if(!n)return;
   const roles=OFFICE_ROLES[n.id]||[];
   if(!roles.some(r=>r.id===selRole))selRole=roles[0]?roles[0].id:null;
   const st=T?T.subagentes_estado:{};
   let h=`<h2>${n.ic} ${n.name}</h2><div class="off">${esc(n.sub)}</div>`;
+  const q=NODE_QUICK[n.id];
+  if(q&&q.length){
+    h+=`<div class="quick-bar">`+q.map(x=>x.url?`<a class="app-btn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)}</a>`:`<button type="button" class="app-btn repo" data-qcopy="${esc(x.copy)}" style="cursor:pointer;font-family:inherit">${esc(x.label)}</button>`).join("")+`</div>`;
+  }
   if(stale())h+=`<div class="warn" style="margin-top:6px">Último latido hace ${ago(age())} (datos congelados)</div>`;
   if(n.id==="windows"){
     h+='<div class="tele-box">';
@@ -545,11 +670,12 @@ function renderInsp(){
   h+="<h3>Últimos flujos bilaterales</h3>"+flowHtml(n.id);
   h+=`<button class="act" id="reqUpd">⟳ Solicitar actualización inmediata</button>`;
   $("ibody").innerHTML=h;
+  $("ibody").querySelectorAll("button[data-qcopy]").forEach(b=>b.onclick=()=>copyTxt(b.dataset.qcopy));
   $("ibody").querySelectorAll(".role-tab").forEach(b=>b.onclick=()=>{selRole=b.dataset.role;renderInsp()});
   const activeRole=roles.find(x=>x.id===selRole);
   $("ibody").querySelectorAll("button.tool-item").forEach(b=>b.onclick=()=>{
     const tl=activeRole&&activeRole.tools[Number(b.dataset.tidx)];if(!tl)return;
-    if(tl.copy&&navigator.clipboard){navigator.clipboard.writeText(tl.copy).catch(()=>{});toast("Copiado: "+tl.copy)}
+    if(tl.copy)copyTxt(tl.copy);
     else toast(tl.name+" — "+tl.desc);
   });
   $("reqUpd").onclick=async()=>{try{await fetch(`${NTFY}/${TOPIC}-cmd`,{method:"POST",body:"refresh "+Date.now()});toast("Solicitud enviada · llegará en ≤20 s");}catch(e){toast("No se pudo enviar (¿sin red?)")}};
