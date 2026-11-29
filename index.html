@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Centro de Mando RADAR · Tycoon v3.0</title>
+<title>Centro de Mando RADAR · Tycoon v3.1</title>
 <meta name="theme-color" content="#0b0e17">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -88,6 +88,39 @@ button.act:active{background:var(--grn);color:#000}
 .dock-act{font-size:10px;padding:2px 6px;border:1px solid var(--cy);color:var(--cy);white-space:nowrap}
 .dock-item.copy .dock-act{border-color:var(--grn);color:var(--grn)}
 .quick-bar{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 4px}
+.app-btn.nb{border-color:var(--pur);color:var(--pur)}.app-btn.nb:hover{background:var(--pur);color:#000}
+.btn-marco{background:#1a1530;border:1px solid var(--pur);color:var(--pur);padding:3px 8px;font:inherit;font-size:11px;cursor:pointer;white-space:nowrap;font-weight:bold}
+.btn-marco:hover,.btn-marco.active{background:var(--pur);color:#000}
+#marcoModal{position:fixed;inset:0;background:rgba(5,8,15,.78);display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
+#marcoModal.open{display:flex}
+.marco-card{width:min(540px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:2px solid var(--pur);box-shadow:0 0 28px rgba(199,146,234,.25);padding:14px;position:relative}
+.marco-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px}
+.marco-title{font-size:14px;font-weight:bold;color:var(--pur);letter-spacing:.5px}
+.marco-x{background:none;border:2px solid var(--line);color:var(--txt);cursor:pointer;font:inherit;padding:2px 7px}
+.marco-step{margin-bottom:10px}
+.marco-lbl{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+.marco-lbl b{color:var(--cy)}
+.marco-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.marco-grid.cols2{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+.m-opt{background:#0d1326;border:1px solid var(--line);color:var(--txt);padding:8px 6px;font:inherit;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;transition:border-color .15s,background .15s}
+.m-opt:hover{border-color:var(--cy);background:#15223d}
+.m-opt.sel{border:2px solid var(--amb);background:#1c2540;color:var(--amb);font-weight:bold}
+.m-opt.sel-grn{border:2px solid var(--grn);background:#122922;color:var(--grn);font-weight:bold}
+.m-opt.sel-pur{border:2px solid var(--pur);background:#201736;color:var(--pur);font-weight:bold}
+.m-opt.sel-cy{border:2px solid var(--cy);background:#11263c;color:var(--cy);font-weight:bold}
+.m-ic{font-size:18px;line-height:1}
+.m-sub{font-size:9px;color:var(--dim)}
+.m-opt.sel .m-sub,.m-opt.sel-grn .m-sub,.m-opt.sel-pur .m-sub,.m-opt.sel-cy .m-sub{color:inherit;opacity:.85}
+.marco-chain{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;background:#0a0e1a;border:1px dashed var(--line);padding:8px;margin:8px 0;font-size:11px}
+.mc-node{padding:2px 7px;border:1px solid var(--cy);color:var(--cy);background:#101930;font-weight:bold}
+.mc-arr{color:var(--amb);font-weight:bold}
+.marco-foot{display:flex;gap:8px;margin-top:8px}
+.btn-trace{flex:1;background:#132b20;border:2px solid var(--grn);color:var(--grn);padding:9px;font:inherit;font-size:12px;font-weight:bold;cursor:pointer}
+.btn-trace:hover{background:var(--grn);color:#000}
+.btn-trace:disabled{opacity:.4;cursor:not-allowed;background:#0d1326;color:var(--dim);border-color:var(--line)}
+#routePill{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(12,18,36,.95);border:2px solid var(--grn);padding:5px 10px;font-size:11px;display:none;align-items:center;gap:8px;z-index:8;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#routePill.open{display:flex}
+#routePill button{background:none;border:1px solid var(--red);color:var(--red);font:inherit;font-size:10px;padding:1px 6px;cursor:pointer}
 .t-short,.mob-only,#mobActions{display:none}
 @media(max-width:768px){
   .hud{top:4px;left:4px;right:4px;gap:3px;flex-wrap:wrap;align-items:center}
@@ -114,7 +147,7 @@ button.act:active{background:var(--grn);color:#000}
 <body>
 <canvas id="c"></canvas>
 <div class="hud" id="hudBar">
-  <div class="card"><span class="title">▣ <span class="t-full">CENTRO DE MANDO RADAR · ON RAD4R</span><span class="t-short">RADAR</span></span> <span class="t-ver" style="color:var(--dim)">v3.0</span></div>
+  <div class="card"><span class="title">▣ <span class="t-full">CENTRO DE MANDO RADAR · ON RAD4R</span><span class="t-short">RADAR</span></span> <span class="t-ver" style="color:var(--dim)">v3.1</span></div>
   <div class="card" id="beat"><span class="badge wait">Esperando latido…</span></div>
   <button class="btn-dock" id="btnDock" type="button">⚡ Dock</button>
   <div class="flt-bar" id="fltBar">
@@ -122,6 +155,7 @@ button.act:active{background:var(--grn);color:#000}
     <button class="flt-btn" type="button" data-flt="tg">✈ Conexiones Telegram</button>
     <button class="flt-btn" type="button" data-flt="drive">🗄 Accesos a Drive</button>
     <button class="flt-btn" type="button" data-flt="radar">🛠 Coordinación Radar</button>
+    <button class="btn-marco" id="btnMarcoTop" type="button">🧭 Marco de Decisión</button>
   </div>
   <div class="card leg" id="legCard"><i style="background:var(--amb)"></i>Órdenes/Drive <i style="background:var(--grn)"></i>Radar/Resultados <i style="background:var(--cy)"></i>Telegram <i style="background:var(--mg)"></i>Taller <i style="background:var(--red)"></i>Alertas</div>
   <button class="card mob-only" id="btnLeg" type="button">☰</button>
@@ -143,6 +177,16 @@ button.act:active{background:var(--grn);color:#000}
   <button class="card" id="resetMob" type="button">⌖ Centrar</button>
 </div>
 <aside id="insp"><button class="x" id="ix">✕</button><div id="ibody"></div></aside>
+<div id="marcoModal" role="dialog" aria-modal="true" aria-label="Marco de Decisión CEO">
+  <div class="marco-card">
+    <div class="marco-head">
+      <span class="marco-title">🧭 MARCO DE DECISIÓN · CEO</span>
+      <button class="marco-x" id="mx" type="button">✕</button>
+    </div>
+    <div id="mbody"></div>
+  </div>
+</div>
+<div id="routePill"><span id="routeTxt"></span><button type="button" id="clearRoute">✕ Limpiar</button></div>
 <div id="toast"></div>
 <script>
 "use strict";
@@ -175,12 +219,16 @@ const OFFICE_ROLES={
    title:"CEO (Mente Original — Exterior)",
    desc:"Persona humana fuera de las máquinas: da órdenes, aprueba lotes/pedidos y recibe resúmenes y entregables finales por Telegram o CIO.",
    tools:[
+    {name:"🧭 Marco de Decisión",desc:"Flujograma visual 3 pasos · Trazar ruta en vivo",tag:"abrir",action:"marco"},
     {name:"@Rad4r2076_bot (Telegram)",desc:"Canal directo de órdenes, alertas y entregas finales",tag:"abrir",url:"https://t.me/Rad4r2076_bot"},
     {name:"get-more-perspectives",desc:"Análisis multi-ángulo para decisiones críticas",tag:"skill"},
     {name:"focus-my-energy",desc:"Priorización y foco operativo del ecosistema",tag:"skill"},
     {name:"generate-fresh-ideas",desc:"Ideación estratégica y nuevas líneas de negocio",tag:"skill"},
     {name:"match-my-writing-style",desc:"Alineación de tono y estilo de comunicación",tag:"skill"},
     {name:"Aprobación de lotes / pedidos",desc:"Validación final antes de producción DTF o despliegue",tag:"flujo"}
+   ],
+   links:[
+    {label:"📓 Abrir Cuaderno",url:"https://gemini.google.com/notebook/dc93a1f9-196f-488f-b9ab-f3d033eb5819",nb:1}
    ]
   }
  ],
@@ -194,6 +242,9 @@ const OFFICE_ROLES={
     {name:"01_Misiones → Drive",desc:"Publica instrucciones formales para ejecución",tag:"entrada"},
     {name:"Cuadernos de roles",desc:"Separación estricta entre Programador y Técnico/Sistemas",tag:"norma"},
     {name:"Diagnóstico de flujo",desc:"Auditoría de cuellos de botella y trazabilidad entre nodos",tag:"control"}
+   ],
+   links:[
+    {label:"📓 Abrir Cuaderno",url:"https://gemini.google.com/notebook/2eb0fa51-9560-4d19-9ad7-834d1cbc77c1",nb:1}
    ]
   }
  ],
@@ -222,6 +273,9 @@ const OFFICE_ROLES={
     {name:"Antigravity CLI",desc:"Motor autónomo de ejecución (bucle UNTIL_DONE)",tag:"CLI"},
     {name:"01_Misiones ↔ 02_Resultados",desc:"Lee órdenes y entrega reportes definitivos en Drive",tag:"Drive"},
     {name:"Despacho Multiagente",desc:"Coordina Diseñador ON RAD4R e Investigador Linux Mint",tag:"coord"}
+   ],
+   links:[
+    {label:"📓 Abrir Cuaderno",url:"https://gemini.google.com/notebook/1a256835-0c08-4d3b-87f1-ee5ab272d7f8",nb:1}
    ]
   },
   {
@@ -260,6 +314,10 @@ const OFFICE_ROLES={
    ],
    tools:[
     {name:"GitHub / Pages / Supabase",desc:"Repositorios, CI/CD, Cloudflare Pages y base de datos",tag:"stack"}
+   ],
+   links:[
+    {label:"📓 Abrir Cuaderno",url:"https://docs.google.com/document/d/1N-NvavopqvA-u_RgAsIEy0Yhva2lfc1qH0oWTm--q-8/edit",nb:1},
+    {label:"📓 Cuaderno Sistemas",url:"https://gemini.google.com/notebook/1a256835-0c08-4d3b-87f1-ee5ab272d7f8",nb:1}
    ]
   },
   {
@@ -270,6 +328,9 @@ const OFFICE_ROLES={
     {name:"vigilante_termico.py",desc:"Monitor de temperatura CPU; alerta > 65 °C a Telegram",live:"vigilante_termico.py"},
     {name:"centinela_qa.py",desc:"Verificación QA y salud de Apps & Nube",live:"centinela_qa.py"},
     {name:"curador_archivist.py",desc:"Orden documental y sincronía con Google Drive",live:"curador_archivist.py"}
+   ],
+   links:[
+    {label:"📓 Abrir Cuaderno",url:"https://gemini.google.com/notebook/1a256835-0c08-4d3b-87f1-ee5ab272d7f8",nb:1}
    ]
   }
  ],
@@ -309,6 +370,7 @@ const OFFICE_ROLES={
     {name:"armar_plano_dtf.py",desc:"Pliegos DTF 58 cm @ 300 DPI → Drive",tag:"58cm 300DPI"}
    ],
    links:[
+    {label:"📓 Abrir Cuaderno",url:"https://gemini.google.com/notebook/83f564d9-7ca0-4dfa-887a-8536b1018a4c",nb:1},
     {label:"🌐 Estudio y Catálogo",url:"https://beymarjhosrtcarrasquilla-hash.github.io/onrad4r-estudio-catalogo/"},
     {label:"📦 Repo ON RAD4R",url:"https://github.com/beymarjhosrtcarrasquilla-hash/onrad4r-estudio-catalogo",repo:1}
    ]
@@ -336,6 +398,9 @@ const OFFICE_ROLES={
     {name:"tienda_ropa/",desc:"artes_limpios/ y pliegos_dtf_imprimir/ (Taller)",tag:"copiar",copy:"C:\\Users\\beyma\\Mi unidad\\areas\\personales\\Archivo_Antigravity_Historico\\fabrica_contenido\\tienda_ropa"},
     {name:"Google Drive Web",desc:"Abrir Mi unidad en el navegador",tag:"abrir",url:"https://drive.google.com/drive/my-drive"},
     {name:"curador_archivist.py",desc:"Clasificación y orden automático de archivos",live:"curador_archivist.py"}
+   ],
+   links:[
+    {label:"📓 Abrir Cuaderno",url:"https://gemini.google.com/notebook/d607dde7-7f14-4312-aad4-c16985bffbb1",nb:1}
    ]
   }
  ],
@@ -478,12 +543,113 @@ function toggleDock(force){
 renderDock();
 $("btnDock").onclick=()=>toggleDock();
 $("dx").onclick=()=>toggleDock(false);
-addEventListener("keydown",e=>{if(e.key==="Escape"){toggleDock(false);$("insp").classList.remove("open")}});
+addEventListener("keydown",e=>{if(e.key==="Escape"){toggleDock(false);$("insp").classList.remove("open");openMarco(false)}});
+
+/* ---------- Marco de Decisión CEO & Rutas en Vivo ---------- */
+let activeRoute=null;
+const mdState={energy:null,kind:null,rule:null};
+const MD_ENERGIES=[
+  {id:"alta",ic:"⚡",lbl:"Alta",sub:"Construir"},
+  {id:"media",ic:"🔋",lbl:"Media",sub:"Operar"},
+  {id:"baja",ic:"🪫",lbl:"Baja",sub:"Ordenar/Bitácora"}
+];
+const MD_KINDS=[
+  {id:"prendas",ic:"🎨",lbl:"Historias / Prendas",sub:"ON RAD4R · DTF"},
+  {id:"app",ic:"💻",lbl:"App Web / Código",sub:"Pages · Supabase"},
+  {id:"osint",ic:"🕵",lbl:"Investigación OSINT",sub:"Linux Mint 24/7"},
+  {id:"soporte",ic:"🛡",lbl:"Soporte / Infra",sub:"QA · Sistemas"},
+  {id:"pausa",ic:"🧊",lbl:"Idea en pausa",sub:"Congelador / Drive"}
+];
+const MD_RULES=[
+  {id:"nucleo",ic:"🎯",lbl:"Núcleo Activo",sub:"Foco principal",cls:"sel-grn"},
+  {id:"fabrica",ic:"🏭",lbl:"Fábrica",sub:"Producción / Flujo",cls:"sel-cy"},
+  {id:"congelador",ic:"🧊",lbl:"Congelador",sub:"Bitácora Drive",cls:"sel-pur"}
+];
+const MD_ROUTES={
+  prendas:{label:"CEO ➔ CIO ➔ Radar ➔ Diseñador ON RAD4R",chain:["👑 CEO","🧭 CIO","🛠 Radar","🎨 Diseñador"],nodes:["ceo","cio","windows","taller"],roles:["ceo_dir","cio_arq","radar","disenador"],pipes:["ceo-cio","cio-radar","radar-taller"],col:"#ff4fd8"},
+  app:{label:"CEO ➔ CIO ➔ Programador de Aplicaciones",chain:["👑 CEO","🧭 CIO","💻 Programador"],nodes:["ceo","cio","windows"],roles:["ceo_dir","cio_arq","dev"],pipes:["ceo-cio","cio-radar"],col:"#4fc3ff"},
+  osint:{label:"CEO ➔ CIO ➔ Radar ➔ Túnel SSH ➔ Investigador OSINT",chain:["👑 CEO","🧭 CIO","🛠 Radar","🔐 SSH","🕵 OSINT"],nodes:["ceo","cio","windows","ssh","linux"],roles:["ceo_dir","cio_arq","radar","ssh_puente","osint"],pipes:["ceo-cio","cio-radar","windows-ssh","ssh-linux"],col:"#4fc3ff"},
+  soporte:{label:"CEO ➔ CIO ➔ Radar / Técnico Sistemas",chain:["👑 CEO","🧭 CIO","🛠 Radar / 🛡 Técnico"],nodes:["ceo","cio","windows"],roles:["ceo_dir","cio_arq","radar","tecnico"],pipes:["ceo-cio","cio-radar"],col:"#39ff88"},
+  pausa:{label:"CEO ➔ CIO ➔ Bodega Drive (Bitácora)",chain:["👑 CEO","🧭 CIO","🗄 Bodega Drive"],nodes:["ceo","cio","drive"],roles:["ceo_dir","cio_arq","almacen"],pipes:["ceo-cio","cio-drive"],col:"#ffb300"}
+};
+function inferRule(){
+  if(!mdState.energy||!mdState.kind)return null;
+  if(mdState.energy==="baja"||mdState.kind==="pausa")return "congelador";
+  if(mdState.energy==="alta")return "nucleo";
+  return "fabrica";
+}
+function resolvedRouteKey(){
+  if(mdState.rule==="congelador"||mdState.kind==="pausa")return "pausa";
+  return mdState.kind;
+}
+function renderMarco(){
+  const autoRule=inferRule();
+  if(!mdState.rule&&autoRule)mdState.rule=autoRule;
+  const rk=resolvedRouteKey();
+  const rt=rk?MD_ROUTES[rk]:null;
+  let h=`<div class="marco-step"><div class="marco-lbl"><b>PASO 1</b> · Energía / Ritmo</div><div class="marco-grid">`;
+  MD_ENERGIES.forEach(e=>{
+    h+=`<button type="button" class="m-opt ${mdState.energy===e.id?"sel":""}" data-me="${e.id}"><span class="m-ic">${e.ic}</span><span>${e.lbl}</span><span class="m-sub">${e.sub}</span></button>`;
+  });
+  h+=`</div></div><div class="marco-step"><div class="marco-lbl"><b>PASO 2</b> · Frente / Misión</div><div class="marco-grid cols2">`;
+  MD_KINDS.forEach(k=>{
+    h+=`<button type="button" class="m-opt ${mdState.kind===k.id?"sel":""}" data-mk="${k.id}"><span class="m-ic">${k.ic}</span><span>${k.lbl}</span><span class="m-sub">${k.sub}</span></button>`;
+  });
+  h+=`</div></div><div class="marco-step"><div class="marco-lbl"><b>PASO 3</b> · Filtro Regla 1-2-1</div><div class="marco-grid">`;
+  MD_RULES.forEach(r=>{
+    const on=mdState.rule===r.id;
+    h+=`<button type="button" class="m-opt ${on?r.cls:""}" data-mr="${r.id}"><span class="m-ic">${r.ic}</span><span>${r.lbl}</span><span class="m-sub">${r.sub}</span></button>`;
+  });
+  h+=`</div></div>`;
+  if(rt){
+    h+=`<div class="marco-chain">${rt.chain.map(c=>`<span class="mc-node">${esc(c)}</span>`).join('<span class="mc-arr">➔</span>')}</div>`;
+  }else{
+    h+=`<div class="marco-chain" style="color:var(--dim)">⚡ Elige Energía + Frente para ver ruta</div>`;
+  }
+  const ready=Boolean(mdState.energy&&mdState.kind&&rt);
+  h+=`<div class="marco-foot"><button type="button" class="btn-trace" id="btnTrace" ${ready?"":"disabled"}>▶ Trazar Ruta</button></div>`;
+  $("mbody").innerHTML=h;
+  $("mbody").querySelectorAll("[data-me]").forEach(b=>b.onclick=()=>{mdState.energy=b.dataset.me;mdState.rule=inferRule();renderMarco()});
+  $("mbody").querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{mdState.kind=b.dataset.mk;mdState.rule=inferRule();renderMarco()});
+  $("mbody").querySelectorAll("[data-mr]").forEach(b=>b.onclick=()=>{mdState.rule=b.dataset.mr;renderMarco()});
+  const tr=$("btnTrace");
+  if(tr)tr.onclick=()=>{
+    if(!rt)return;
+    setRoute(rt);
+    openMarco(false);
+    $("insp").classList.remove("open");
+    toggleDock(false);
+    fitToScreen();
+  };
+}
+function openMarco(force){
+  const m=$("marcoModal"),open=force!==undefined?force:!m.classList.contains("open");
+  m.classList.toggle("open",open);
+  $("btnMarcoTop").classList.toggle("active",open);
+  if(open)renderMarco();
+}
+function setRoute(rt){
+  activeRoute=rt;
+  const pill=$("routePill");
+  if(rt){
+    $("routeTxt").textContent="🧭 "+rt.label;
+    pill.style.borderColor=rt.col;
+    pill.classList.add("open");
+    toast("Ruta trazada: "+rt.label);
+  }else{
+    pill.classList.remove("open");
+  }
+}
+$("btnMarcoTop").onclick=()=>openMarco();
+$("mx").onclick=()=>openMarco(false);
+$("marcoModal").onclick=e=>{if(e.target===$("marcoModal"))openMarco(false)};
+$("clearRoute").onclick=()=>setRoute(null);
 
 /* ---------- filtros HUD ---------- */
 let activeFilter="all";
 $("fltBar").querySelectorAll(".flt-btn").forEach(b=>b.onclick=()=>{
   activeFilter=b.dataset.flt;
+  if(activeRoute)setRoute(null);
   $("fltBar").querySelectorAll(".flt-btn").forEach(x=>x.classList.toggle("active",x.dataset.flt===activeFilter));
 });
 function pipeMatches(p){return activeFilter==="all"||p.grp.includes(activeFilter)}
@@ -589,7 +755,11 @@ function toolStatus(tl,st){
   return{txt:v||"—",cls:v==="activo"?"on":"off"};
 }
 const NODE_QUICK={
-  ceo:[{label:"✈ @Rad4r2076_bot",url:"https://t.me/Rad4r2076_bot"}],
+  ceo:[
+    {label:"🧭 Marco de Decisión",action:"marco"},
+    {label:"📓 Abrir Cuaderno",url:"https://gemini.google.com/notebook/dc93a1f9-196f-488f-b9ab-f3d033eb5819",nb:1},
+    {label:"✈ @Rad4r2076_bot",url:"https://t.me/Rad4r2076_bot"}
+  ],
   telegram:[{label:"✈ Abrir @Rad4r2076_bot",url:"https://t.me/Rad4r2076_bot"}],
   windows:[
     {label:"✈ @Rad4r2076_bot",url:"https://t.me/Rad4r2076_bot"},
@@ -625,7 +795,7 @@ function renderInsp(){
   let h=`<h2>${n.ic} ${n.name}</h2><div class="off">${esc(n.sub)}</div>`;
   const q=NODE_QUICK[n.id];
   if(q&&q.length){
-    h+=`<div class="quick-bar">`+q.map(x=>x.url?`<a class="app-btn" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)}</a>`:`<button type="button" class="app-btn repo" data-qcopy="${esc(x.copy)}" style="cursor:pointer;font-family:inherit">${esc(x.label)}</button>`).join("")+`</div>`;
+    h+=`<div class="quick-bar">`+q.map(x=>x.action?`<button type="button" class="app-btn nb" data-qact="${esc(x.action)}" style="cursor:pointer;font-family:inherit">${esc(x.label)}</button>`:x.url?`<a class="app-btn ${x.nb?"nb":""}" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)}</a>`:`<button type="button" class="app-btn repo" data-qcopy="${esc(x.copy)}" style="cursor:pointer;font-family:inherit">${esc(x.label)}</button>`).join("")+`</div>`;
   }
   if(stale())h+=`<div class="warn" style="margin-top:6px">Último latido hace ${ago(age())} (datos congelados)</div>`;
   if(n.id==="windows"){
@@ -663,19 +833,21 @@ function renderInsp(){
     });
     h+=`</div>`;
     if(r.links&&r.links.length){
-      h+=`<div class="app-links" style="margin-top:8px">`+r.links.map(l=>`<a class="app-btn ${l.repo?"repo":""}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join("")+`</div>`;
+      h+=`<div class="app-links" style="margin-top:8px">`+r.links.map(l=>`<a class="app-btn ${l.repo?"repo":l.nb?"nb":""}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join("")+`</div>`;
     }
     h+=`</div>`;
   }
   h+="<h3>Últimos flujos bilaterales</h3>"+flowHtml(n.id);
   h+=`<button class="act" id="reqUpd">⟳ Solicitar actualización inmediata</button>`;
   $("ibody").innerHTML=h;
+  $("ibody").querySelectorAll("button[data-qact]").forEach(b=>b.onclick=()=>{if(b.dataset.qact==="marco")openMarco(true)});
   $("ibody").querySelectorAll("button[data-qcopy]").forEach(b=>b.onclick=()=>copyTxt(b.dataset.qcopy));
   $("ibody").querySelectorAll(".role-tab").forEach(b=>b.onclick=()=>{selRole=b.dataset.role;renderInsp()});
   const activeRole=roles.find(x=>x.id===selRole);
   $("ibody").querySelectorAll("button.tool-item").forEach(b=>b.onclick=()=>{
     const tl=activeRole&&activeRole.tools[Number(b.dataset.tidx)];if(!tl)return;
-    if(tl.copy)copyTxt(tl.copy);
+    if(tl.action==="marco")openMarco(true);
+    else if(tl.copy)copyTxt(tl.copy);
     else toast(tl.name+" — "+tl.desc);
   });
   $("reqUpd").onclick=async()=>{try{await fetch(`${NTFY}/${TOPIC}-cmd`,{method:"POST",body:"refresh "+Date.now()});toast("Solicitud enviada · llegará en ≤20 s");}catch(e){toast("No se pudo enviar (¿sin red?)")}};
@@ -697,9 +869,14 @@ function building(n,led){
 function drawRoleDesk(officeId,r,rx,ry,rw,rh,accent,liveOn){
   roleBoxes.push({officeId,roleId:r.id,x:rx,y:ry,w:rw,h:rh});
   const active=(sel===officeId&&selRole===r.id);
+  const inRt=activeRoute&&activeRoute.roles&&activeRoute.roles.includes(r.id);
+  const dimRt=activeRoute&&!inRt;
+  cx.save();
+  if(dimRt)cx.globalAlpha*=0.35;
   px(rx,ry,rw,rh,"#0c1224");
-  px(rx,ry,rw,3,active?"#ffb300":accent);
-  if(active){cx.strokeStyle="#ffb300";cx.lineWidth=1.5;cx.strokeRect(rx,ry,rw,rh)}
+  px(rx,ry,rw,3,inRt?activeRoute.col:active?"#ffb300":accent);
+  if(inRt){cx.strokeStyle=activeRoute.col;cx.lineWidth=2;cx.strokeRect(rx,ry,rw,rh)}
+  else if(active){cx.strokeStyle="#ffb300";cx.lineWidth=1.5;cx.strokeRect(rx,ry,rw,rh)}
   else{cx.strokeStyle="#26304a";cx.lineWidth=1;cx.strokeRect(rx,ry,rw,rh)}
   const ax=rx+7,ay=ry+10;
   px(ax,ay,20,20,"#18223d");
@@ -708,7 +885,7 @@ function drawRoleDesk(officeId,r,rx,ry,rw,rh,accent,liveOn){
   txt(r.ic,ax+10,ay+29,"#d7e0ff",10);
   const tx=rx+32;
   const maxC=Math.max(10,Math.floor((rw-14)/5.4));
-  txt(r.short.slice(0,maxC),tx,ry+16,active?"#ffb300":"#d7e0ff",9.5,"left");
+  txt(r.short.slice(0,maxC),tx,ry+16,inRt?activeRoute.col:active?"#ffb300":"#d7e0ff",9.5,"left");
   txt(r.tag,tx,ry+28,accent,8,"left");
   const t1=(r.tools[0]?r.tools[0].name:"").slice(0,maxC+2);
   const t2=(r.tools[1]?r.tools[1].name:"").slice(0,maxC+2);
@@ -716,6 +893,7 @@ function drawRoleDesk(officeId,r,rx,ry,rw,rh,accent,liveOn){
   txt(t1,rx+7,ry+rh-30,"#7a88b0",7.5,"left");
   if(t2)txt(t2,rx+7,ry+rh-19,"#5f6e96",7.5,"left");
   if(t3&&rh>96)txt(t3,rx+7,ry+rh-8,"#4b587c",7.5,"left");
+  cx.restore();
 }
 function drawWindows(n,t){
   const hotv=hot(),stl=stale(),blink=(Math.sin(t/180)>0);
@@ -783,12 +961,21 @@ function drawSshNode(n){
   txt(n.sub,n.x,y+34,"#7a88b0",8);
 }
 function drawNode(n,t){
-  const match=nodeMatches(n.id);
+  const inRt=activeRoute?activeRoute.nodes.includes(n.id):false;
+  const match=activeRoute?inRt:nodeMatches(n.id);
   cx.save();
-  if(!match)cx.globalAlpha=0.35;
+  if(!match)cx.globalAlpha=activeRoute?0.20:0.35;
   if(n.id==="windows")drawWindows(n,t);
   else if(n.compact)drawSshNode(n);
   else drawOffice(n,t);
+  if(inRt){
+    const pulse=0.55+0.45*Math.sin(t/170);
+    const x=n.x-n.w/2,y=n.y-n.h/2;
+    cx.strokeStyle=activeRoute.col;
+    cx.globalAlpha=pulse;
+    cx.lineWidth=3;
+    cx.strokeRect(x-3,y-3,n.w+6,n.h+6);
+  }
   cx.restore();
 }
 
@@ -807,40 +994,42 @@ function drawArrow(x1,y1,x2,y2,col){
 
 function drawPipes(t){
   PIPES.forEach(p=>{
-    if(p.ly==="infra"&&!layerInfra)return;
-    const match=pipeMatches(p);
+    const inRt=activeRoute?activeRoute.pipes.includes(p.id):false;
+    if(p.ly==="infra"&&!layerInfra&&!inRt)return;
+    const match=activeRoute?inRt:pipeMatches(p);
     const pts=p.pts;
     cx.save();
-    cx.globalAlpha=match?(activeFilter==="all"?0.72:0.95):0.10;
-    cx.strokeStyle="#0a0e1a";cx.lineWidth=match&&activeFilter!=="all"?10:8;cx.lineJoin="miter";
+    cx.globalAlpha=match?(activeRoute?1:activeFilter==="all"?0.72:0.95):(activeRoute?0.07:0.10);
+    cx.strokeStyle="#0a0e1a";cx.lineWidth=match&&(activeRoute||activeFilter!=="all")?10:8;cx.lineJoin="miter";
     cx.beginPath();pts.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.stroke();
-    cx.strokeStyle=p.col;cx.lineWidth=match&&activeFilter!=="all"?3.5:2.5;
+    const pcol=inRt?activeRoute.col:p.col;
+    cx.strokeStyle=pcol;cx.lineWidth=inRt?(3.5+Math.sin(t/180)*1):match&&activeFilter!=="all"?3.5:2.5;
     cx.setLineDash(p.dash?[8,6]:[]);cx.stroke();cx.setLineDash([]);
     if(match){
       const n=pts.length;
-      drawArrow(pts[n-2][0],pts[n-2][1],pts[n-1][0],pts[n-1][1],p.col);
-      if(p.bi)drawArrow(pts[1][0],pts[1][1],pts[0][0],pts[0][1],p.col);
+      drawArrow(pts[n-2][0],pts[n-2][1],pts[n-1][0],pts[n-1][1],pcol);
+      if(p.bi&&!inRt)drawArrow(pts[1][0],pts[1][1],pts[0][0],pts[0][1],pcol);
     }
-    if(layerPart&&match){
-      const busy=T&&!stale()&&T.estado_radar!=="libre";
-      const sp=(busy?90:48),cnt=Math.max(2,Math.round(p.len/(busy?65:115)));
+    if((layerPart||inRt)&&match){
+      const busy=inRt||(T&&!stale()&&T.estado_radar!=="libre");
+      const sp=(busy?95:48),cnt=Math.max(2,Math.round(p.len/(busy?60:115)));
       for(let i=0;i<cnt;i++){
         const d=((t/1000*sp)+i*p.len/cnt)%p.len;
         const q=at(pts,d);
-        px(q[0]-3,q[1]-3,6,6,"#fff");px(q[0]-2,q[1]-2,4,4,p.col);
-        if(p.bi){
+        px(q[0]-3,q[1]-3,6,6,"#fff");px(q[0]-2,q[1]-2,4,4,pcol);
+        if(p.bi&&!inRt){
           const d2=(p.len-d+p.len)%p.len,q2=at(pts,d2);
-          px(q2[0]-2,q2[1]-2,4,4,p.col);
+          px(q2[0]-2,q2[1]-2,4,4,pcol);
         }
       }
     }
-    if(match&&activeFilter!=="all"&&p.label){
+    if(match&&(inRt||activeFilter!=="all")&&p.label){
       const mid=at(pts,p.len/2);
       cx.font='bold 9px "Courier New",monospace';
       const tw=cx.measureText(p.label).width+10;
       px(mid[0]-tw/2,mid[1]-8,tw,16,"rgba(11,14,23,.92)");
-      cx.strokeStyle=p.col;cx.lineWidth=1;cx.strokeRect(Math.round(mid[0]-tw/2),Math.round(mid[1]-8),Math.round(tw),16);
-      txt(p.label,mid[0],mid[1],p.col,9,"center");
+      cx.strokeStyle=pcol;cx.lineWidth=1;cx.strokeRect(Math.round(mid[0]-tw/2),Math.round(mid[1]-8),Math.round(tw),16);
+      txt(p.label,mid[0],mid[1],pcol,9,"center");
     }
     cx.restore();
   });
