@@ -1055,7 +1055,22 @@ function frame(t){
 requestAnimationFrame(frame);
 
 /* ---------- PWA ---------- */
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker"in navigator){
+  const hadController=!!navigator.serviceWorker.controller;
+  let refreshing=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if(!hadController||refreshing)return;
+    const last=Number(sessionStorage.getItem("sw_reloaded")||0);
+    if(Date.now()-last<15000)return;
+    refreshing=true;
+    sessionStorage.setItem("sw_reloaded",String(Date.now()));
+    location.reload();
+  });
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
+    reg.update().catch(()=>{});
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{});});
+  }).catch(()=>{});
+}
 let dip;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;const b=$("install");b.style.display="block";b.onclick=async()=>{dip.prompt();dip=null;b.style.display="none"}});
 </script>
 </body>
