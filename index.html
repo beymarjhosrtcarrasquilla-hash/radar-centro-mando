@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Centro de Mando Tycoon · RADAR v6.0</title>
+<title>Centro de Mando Tycoon · RADAR v7.0</title>
 <meta name="theme-color" content="#090612">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -83,8 +83,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab}
 .tl-lbl{font-size:9.5px;color:var(--dim)}
 .tl-mini-list{display:flex;flex-direction:column;gap:4px;margin-bottom:7px}
 .tl-mini-item{display:flex;justify-content:space-between;align-items:center;gap:6px;background:rgba(9,6,18,.7);border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:10.5px}
-.tl-mini-t{color:var(--txt);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-mini-t{color:var(--txt);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
 .tl-mini-m{font-family:var(--font-mono);font-size:9.5px;color:var(--cy);flex-shrink:0}
+.tl-exec-btn{background:rgba(168,85,247,.18);border:1px solid rgba(192,132,252,.45);border-radius:6px;color:var(--vio);font:600 9.5px/1 var(--font-ui);padding:4px 7px;cursor:pointer;flex-shrink:0;transition:background .15s}
+.tl-exec-btn:hover{background:rgba(232,121,249,.28);border-color:var(--mg);color:#fff}
 
 /* Inspector & Dock Lateral */
 #insp{position:fixed;right:0;top:0;bottom:0;width:min(420px,100%);background:var(--panel);border-left:1px solid var(--line-strong);padding:16px;overflow:auto;transform:translateX(100%);transition:transform .2s cubic-bezier(.16,1,.3,1);font-size:12px;z-index:8;touch-action:pan-y;-webkit-overflow-scrolling:touch;box-shadow:-12px 0 32px rgba(0,0,0,.55)}
@@ -249,7 +251,7 @@ button.act:hover{background:var(--grn);color:#090612}
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
       </span>
       <span class="title"><span class="t-full">CENTRO DE MANDO</span><span class="t-short">RADAR</span></span>
-      <span class="ver-pill">v6.0</span>
+      <span class="ver-pill">v7.0</span>
     </div>
     <div class="card" id="beat"><span class="badge wait">Esperando latido…</span></div>
   </div>
@@ -308,6 +310,7 @@ button.act:hover{background:var(--grn);color:#090612}
 <nav id="sedeExplorer" aria-label="Explorador de Sedes y Roles">
   <button class="sede-btn" type="button" data-sede="ceo">👑 CEO</button>
   <button class="sede-btn" type="button" data-sede="cio">🧭 CIO</button>
+  <button class="sede-btn" type="button" data-sede="tareas">✅ Tareas</button>
   <button class="sede-btn" type="button" data-sede="telegram">✈ Telegram</button>
   <button class="sede-btn" type="button" data-sede="windows">🖥 Windows/Radar</button>
   <button class="sede-btn" type="button" data-sede="linux">🐧 Linux OSINT</button>
@@ -344,11 +347,12 @@ const WORLD={w:1360,h:790};
 const N=[
  {id:"ceo",x:330,y:80,w:300,h:116,name:"TÚ / CEO (MENTE ORIGINAL)",sub:"Nodo Exterior · Órdenes, Aprobaciones & Reportes",ic:"👑",col:"#ffb300"},
  {id:"cio",x:720,y:80,w:300,h:116,name:"CIO / ORQUESTADOR",sub:"Arquitectura · Enrutamiento · Publica 01_Misiones",ic:"🧭",col:"#c792ea"},
+ {id:"tareas",x:1140,y:80,w:330,h:116,name:"TAREAS & PROYECTOS",sub:"radar-tareas · Hoy, Proyectos & Rutas",ic:"✅",col:"#A855F7"},
  {id:"telegram",x:720,y:310,w:280,h:150,name:"TELEGRAM (@Rad4r2076_bot)",sub:"Hub Central Bilateral · Puente Humano",ic:"✈",col:"#4fc3ff"},
  {id:"windows",x:250,y:365,w:500,h:310,name:"OFICINA WINDOWS LAPTOP",sub:"Coordinador Local · Apps · Vigilantes",ic:"🖥",col:"#39ff88"},
  {id:"ssh",x:750,y:192,w:176,h:50,name:"TÚNEL SSH",sub:"beymar@192.168.101.32",ic:"🔐",col:"#9aa4b2",compact:true},
- {id:"linux",x:1140,y:230,w:400,h:215,name:"TORRE LINUX MINT",sub:"OSINT & Mercado · Ejecución Pasiva 24/7",ic:"🐧",col:"#4fc3ff"},
- {id:"taller",x:1140,y:515,w:400,h:215,name:"TALLER ON RAD4R",sub:"Render 3D · Pliegos DTF 58cm · Catálogo",ic:"🧵",col:"#ff4fd8"},
+ {id:"linux",x:1140,y:268,w:400,h:196,name:"TORRE LINUX MINT",sub:"OSINT & Mercado · Ejecución Pasiva 24/7",ic:"🐧",col:"#4fc3ff"},
+ {id:"taller",x:1140,y:525,w:400,h:205,name:"TALLER ON RAD4R",sub:"Render 3D · Pliegos DTF 58cm · Catálogo",ic:"🧵",col:"#ff4fd8"},
  {id:"drive",x:250,y:675,w:500,h:190,name:"BODEGA GOOGLE DRIVE",sub:"C:\\Users\\beyma\\Mi unidad · Misiones & Resultados",ic:"🗄",col:"#ffb300"},
  {id:"nube",x:720,y:675,w:330,h:190,name:"NUBE & APPS",sub:"Supabase · Cloudflare Pages · GitHub Pages · ntfy",ic:"☁",col:"#2ce6c6"}
 ];
@@ -387,6 +391,22 @@ const OFFICE_ROLES={
    ],
    links:[
     {label:"📓 Abrir Cuaderno",url:"https://gemini.google.com/notebook/2eb0fa51-9560-4d19-9ad7-834d1cbc77c1",nb:1}
+   ]
+  }
+ ],
+ tareas:[
+  {
+   id:"tareas_hub",short:"TAREAS & PROY.",ic:"✅",tag:"Supabase · Vivo",
+   title:"TAREAS & PROYECTOS (RADAR Tareas)",
+   desc:"Centro operativo de tareas diarias, subtareas anidadas (0-100%) y rutas de ejecución hacia cada rol del ecosistema. Sincronizado con Supabase y estado_tareas.json.",
+   tools:[
+    {name:"Abrir App RADAR Tareas",desc:"Gestor PWA conectado a Supabase",tag:"abrir",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/"},
+    {name:"🧭 Marco de Decisión",desc:"Elegir qué hacer según tiempo, energía y área",tag:"abrir",action:"marco"},
+    {name:"estado_tareas.json",desc:"Snapshot en Drive leído por Gemini CIO / Secretario",tag:"Drive",copy:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\02_Resultados\\estado_tareas.json"}
+   ],
+   links:[
+    {label:"🌐 Abrir RADAR Tareas",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/"},
+    {label:"📦 Repo",url:"https://github.com/beymarjhosrtcarrasquilla-hash/radar-tareas",repo:1}
    ]
   }
  ],
@@ -573,12 +593,20 @@ const PIPES=[
   pts:[[480,104],[555,104],[555,268],[580,268]]},
  {id:"ceo-cio",a:"ceo",b:"cio",bi:true,col:"#ffb300",ly:"core",grp:["radar"],label:"Órdenes ↔ Resúmenes",
   pts:[[480,68],[570,68]]},
+ {id:"ceo-tareas",a:"ceo",b:"tareas",bi:true,col:"#E879F9",ly:"core",grp:["radar","apps"],label:"marca / consulta",
+  pts:[[330,22],[330,6],[1140,6],[1140,22]]},
 
  // CIO conexiones
+ {id:"cio-tareas",a:"cio",b:"tareas",bi:true,col:"#A855F7",ly:"core",grp:["radar","apps"],label:"lee / ordena",
+  pts:[[870,80],[975,80]]},
  {id:"cio-drive",a:"cio",b:"drive",bi:false,col:"#ffb300",ly:"core",grp:["drive","radar"],label:"Publica 01_Misiones",
   pts:[[620,138],[620,180],[535,180],[535,610],[500,610]]},
  {id:"cio-radar",a:"cio",b:"windows",bi:false,col:"#c792ea",ly:"core",grp:["radar"],label:"Enruta misiones",
   pts:[[600,138],[600,164],[380,164],[380,210]]},
+
+ // Tareas <-> Supabase/Nube
+ {id:"tareas-nube",a:"tareas",b:"nube",bi:true,col:"#2ce6c6",ly:"core",grp:["apps"],label:"Supabase · Sync",
+  pts:[[1040,138],[1040,152],[918,152],[918,675],[885,675]]},
 
  // Telegram Hub conexiones (6 conexiones reales explícitas)
  {id:"radar-tg",a:"windows",b:"telegram",bi:true,col:"#4fc3ff",ly:"core",grp:["tg","radar"],label:"tg_agent.py ↔ Misiones",
@@ -606,7 +634,7 @@ const PIPES=[
 
  // Google Drive conexiones adicionales (Taller y Linux Mint)
  {id:"taller-drive",a:"taller",b:"drive",bi:true,col:"#ff4fd8",ly:"core",grp:["drive"],label:"artes_limpios ↔ pliegos_dtf",
-  pts:[[1140,622],[1140,745],[500,745]]},
+  pts:[[1140,627.5],[1140,745],[500,745]]},
  {id:"linux-drive",a:"linux",b:"drive",bi:false,col:"#4fc3ff",ly:"core",grp:["drive"],label:"Informes OSINT → Drive",
   pts:[[1340,230],[1354,230],[1354,772],[250,772],[250,770]]}
 ];
@@ -661,6 +689,7 @@ function applyAppsRegistry(reg){
   if(nubeRole)nubeRole.apps=APPS_REG.filter(a=>!a.roles||a.roles.includes("nube"));
   renderDock();
   if(sel)renderInsp();
+  markDirty();
 }
 
 /* ---------- Dock de Lanzamiento Rápido v4.0 ---------- */
@@ -1187,6 +1216,43 @@ function openMarco(force){
   $("btnMarcoTop").classList.toggle("active",open);
   if(open)renderMarco();
 }
+function buildTaskRoute(area,title){
+  const a=String(area||"General").toLowerCase();
+  const tTag=title?` (${String(title).slice(0,26)})`:"";
+  if(/rad4r|diseñ|ropa|dtf|taller/.test(a)){
+    return {label:`CEO ➔ Tareas ➔ CIO ➔ Radar ➔ Diseñador ON RAD4R${tTag}`,chain:["👑 CEO","✅ Tareas","🧭 CIO","🛠 Radar","🎨 Diseñador"],nodes:["ceo","tareas","cio","windows","taller"],pipes:["ceo-tareas","cio-tareas","cio-radar","radar-taller"],roles:["ceo_dir","tareas_hub","cio_arq","radar","disenador"],col:"#ff4fd8"};
+  }
+  if(/vibe|coding|trabajo|program|app|dev/.test(a)){
+    return {label:`CEO ➔ Tareas ➔ CIO ➔ Programador${tTag}`,chain:["👑 CEO","✅ Tareas","🧭 CIO","💻 Programador"],nodes:["ceo","tareas","cio","windows"],pipes:["ceo-tareas","cio-tareas","cio-radar"],roles:["ceo_dir","tareas_hub","cio_arq","dev"],col:"#39ff88"};
+  }
+  if(/estudio|universidad|cuaderno|clase/.test(a)){
+    return {label:`CEO ➔ Tareas ➔ CIO (Cuaderno Estudio)${tTag}`,chain:["👑 CEO","✅ Tareas","🧭 CIO"],nodes:["ceo","tareas","cio"],pipes:["ceo-tareas","cio-tareas"],roles:["ceo_dir","tareas_hub","cio_arq"],col:"#c792ea"};
+  }
+  if(/investig|osint|mercado|scout/.test(a)){
+    return {label:`CEO ➔ Tareas ➔ CIO ➔ Linux OSINT${tTag}`,chain:["👑 CEO","✅ Tareas","🧭 CIO","🛠 Radar","🐧 OSINT"],nodes:["ceo","tareas","cio","windows","ssh","linux"],pipes:["ceo-tareas","cio-tareas","cio-radar","windows-ssh","ssh-linux"],roles:["ceo_dir","tareas_hub","cio_arq","radar","osint"],col:"#4fc3ff"};
+  }
+  if(/manten|técnic|sistema|qa|pc/.test(a)){
+    return {label:`CEO ➔ Tareas ➔ CIO ➔ Técnico / Sistemas${tTag}`,chain:["👑 CEO","✅ Tareas","🧭 CIO","🛡 Técnico"],nodes:["ceo","tareas","cio","windows"],pipes:["ceo-tareas","cio-tareas","cio-radar"],roles:["ceo_dir","tareas_hub","cio_arq","tecnico"],col:"#ffb300"};
+  }
+  return {label:`CEO ➔ Tareas ➔ CIO ➔ Agente Radar${tTag}`,chain:["👑 CEO","✅ Tareas","🧭 CIO","🛠 Radar"],nodes:["ceo","tareas","cio","windows"],pipes:["ceo-tareas","cio-tareas","cio-radar"],roles:["ceo_dir","tareas_hub","cio_arq","radar"],col:"#A855F7"};
+}
+function executeTaskRoute(area,title){
+  const rt=buildTaskRoute(area,title);
+  setRoute(rt);
+  openMarco(false);
+  toggleDock(false);
+  const destNode=rt.nodes&&rt.nodes.length?rt.nodes[rt.nodes.length-1]:null;
+  const destRole=rt.roles&&rt.roles.length?rt.roles[rt.roles.length-1]:null;
+  if(destNode&&NB[destNode]){
+    sel=destNode;
+    if(destRole)selRole=destRole;
+    fitToScreen();
+    renderInsp();
+    $("insp").classList.add("open");
+  }else{
+    fitToScreen();
+  }
+}
 function setRoute(rt){
   activeRoute=rt;
   const pill=$("routePill");
@@ -1412,6 +1478,10 @@ const NODE_QUICK={
     {label:"✅ RADAR Tareas",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/"},
     {label:"📓 Cuaderno CIO",url:"https://gemini.google.com/notebook/2eb0fa51-9560-4d19-9ad7-834d1cbc77c1",nb:1}
   ],
+  tareas:[
+    {label:"🌐 Abrir RADAR Tareas",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/"},
+    {label:"🧭 Marco de Decisión",action:"marco"}
+  ],
   telegram:[{label:"✈ Abrir @Rad4r2076_bot",url:"https://t.me/Rad4r2076_bot"}],
   windows:[
     {label:"✈ @Rad4r2076_bot",url:"https://t.me/Rad4r2076_bot"},
@@ -1485,18 +1555,26 @@ function renderInsp(){
     const r=roles.find(x=>x.id===selRole)||roles[0];
     document.querySelectorAll(".sede-btn").forEach(b=>b.classList.toggle("active",b.dataset.sede===n.id));
     h+=`<div class="role-box"><div class="role-box-head">${r.ic} ${esc(r.title)}</div><div class="role-box-desc">${esc(r.desc)}</div>`;
-    if(r.id==="ceo_dir"||r.id==="cio_arq"||r.id==="dev"||r.id==="apps_cloud"){
+    if(r.id==="ceo_dir"||r.id==="cio_arq"||r.id==="dev"||r.id==="apps_cloud"||r.id==="tareas_hub"){
       const ts=TASKS_SNAP||{};
-      const items=(Array.isArray(ts.items)?ts.items:[]).slice(0,3);
+      const isHub=r.id==="tareas_hub";
+      const items=(Array.isArray(ts.items)?ts.items:[]).slice(0,isHub?8:3);
       h+=`<div class="tasks-live-box">
         <div class="tasks-live-head"><span>✅ Tareas &amp; Proyectos (radar-tareas)</span><a class="app-btn" style="padding:3px 8px;font-size:10px" href="https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/" target="_blank" rel="noopener noreferrer">↗ Abrir App</a></div>
         <div class="tasks-live-grid">
           <div class="tl-stat"><div class="tl-val" style="color:var(--amb)">${esc(ts.pendientes_hoy??"—")}</div><div class="tl-lbl">Hoy</div></div>
           <div class="tl-stat"><div class="tl-val" style="color:var(--cy)">${esc(ts.destacadas??"—")}</div><div class="tl-lbl">★ Fijadas</div></div>
           <div class="tl-stat"><div class="tl-val" style="color:var(--grn)">${esc(ts.proyectos_activos??"—")}</div><div class="tl-lbl">Proyectos</div></div>
-          <div class="tl-stat"><div class="tl-val" style="color:${Number(ts.vencidas_deadline)>0?"var(--red)":"var(--dim)"}">${esc(ts.vencidas_deadline??"—")}</div><div class="tl-lbl">Vencidas</div></div>
+          ${isHub
+            ? `<div class="tl-stat"><div class="tl-val" style="color:var(--vio)">${esc(ts.completadas_24h??0)}</div><div class="tl-lbl">Hechas 24h</div></div>`
+            : `<div class="tl-stat"><div class="tl-val" style="color:${Number(ts.vencidas_deadline)>0?"var(--red)":"var(--dim)"}">${esc(ts.vencidas_deadline??"—")}</div><div class="tl-lbl">Vencidas</div></div>`
+          }
         </div>
-        ${items.length?`<div class="tl-mini-list">${items.map(it=>`<div class="tl-mini-item"><span class="tl-mini-t">${it.es_destacada?"★ ":""}${esc(it.titulo)}</span><span class="tl-mini-m">${it.subtareas_total?`${it.progreso_pct}%`:esc(it.area_marco||it.lista)}</span></div>`).join("")}</div>`:""}
+        ${items.length?`<div class="tl-mini-list">${items.map(it=>{
+          const areaVal=it.area_marco||it.lista||"General";
+          const metaTxt=it.subtareas_total?`${it.progreso_pct}%`:areaVal;
+          return `<div class="tl-mini-item"><span class="tl-mini-t">${it.es_destacada?"★ ":""}${esc(it.titulo)}</span><span class="tl-mini-m">${esc(metaTxt)}</span><button type="button" class="tl-exec-btn js-exec-task" data-area="${esc(areaVal)}" data-title="${esc(it.titulo)}" title="Trazar ruta de ejecución en el mapa">▶ Ejecutar</button></div>`;
+        }).join("")}</div>`:`<div style="font-size:11px;color:var(--dim);margin-bottom:6px">Sin tareas pendientes hoy en el snapshot.</div>`}
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:var(--dim)">
           <span>Sync: ${esc(ts.ultima_sync?String(ts.ultima_sync).slice(0,16).replace("T"," "):"—")}</span>
           <a style="color:var(--amb);text-decoration:none" href="https://github.com/beymarjhosrtcarrasquilla-hash/radar-tareas" target="_blank" rel="noopener noreferrer">📦 Repo</a>
@@ -1538,6 +1616,7 @@ function renderInsp(){
   $("ibody").innerHTML=h;
   $("ibody").querySelectorAll("button[data-qact]").forEach(b=>b.onclick=()=>{if(b.dataset.qact==="marco")openMarco(true)});
   $("ibody").querySelectorAll("button[data-qcopy]").forEach(b=>b.onclick=()=>copyTxt(b.dataset.qcopy));
+  $("ibody").querySelectorAll(".js-exec-task").forEach(b=>b.onclick=()=>executeTaskRoute(b.dataset.area,b.dataset.title));
   $("ibody").querySelectorAll(".role-tab").forEach(b=>b.onclick=()=>{selRole=b.dataset.role;renderInsp()});
   const activeRole=roles.find(x=>x.id===selRole);
   $("ibody").querySelectorAll("button.tool-item").forEach(b=>b.onclick=()=>{
@@ -1658,6 +1737,7 @@ function drawOffice(n,t){
   let led=null;
   if(n.id==="ceo")led="#FBBF24";
   if(n.id==="cio")led="#A855F7";
+  if(n.id==="tareas")led=(TASKS_SNAP&&Number(TASKS_SNAP.pendientes_hoy)>0)?"#34D399":"#A855F7";
   if(n.id==="telegram")led=T&&!stale()?"#34D399":"#38BDF8";
   if(n.id==="linux")led=T&&T.ssh_tunel?"#34D399":"#FB7185";
   if(n.id==="taller")led="#E879F9";
@@ -1672,6 +1752,18 @@ function drawOffice(n,t){
     if(r.id==="osint"&&st["explorador_scout.py"])liveOn=st["explorador_scout.py"]==="activo";
     drawRoleDesk(n.id,r,x+12+i*(cw+10),y+34,cw,ch,cols[i]||n.col,liveOn);
   });
+  if(n.id==="tareas"){
+    const ts=TASKS_SNAP||{};
+    const cnt=Number(ts.pendientes_hoy);
+    const items=Array.isArray(ts.items)?ts.items:[];
+    const avgPct=items.length?Math.round(items.reduce((a,it)=>a+Number(it.progreso_pct||0),0)/items.length):null;
+    const badgeTxt=isFinite(cnt)?(cnt>0&&avgPct!=null?`${cnt} hoy · ${avgPct}%`:`${cnt} hoy`):"0 hoy";
+    cx.font='700 8.5px "JetBrains Mono",monospace';
+    const bw=Math.max(54,cx.measureText(badgeTxt).width+14);
+    const bx=x+n.w-bw-12,by=y+43;
+    rrect(bx,by,bw,18,9,"rgba(168,85,247,0.22)",cnt>0?"#34D399":"#C084FC",1);
+    txt(badgeTxt,bx+bw/2,by+9,cnt>0?"#34D399":"#E9D5FF",8.5,"center",true);
+  }
 }
 function drawSshNode(n){
   const led=T&&T.ssh_tunel!=null?(T.ssh_tunel?"#34D399":"#FB7185"):"#9CA3AF";
@@ -1798,6 +1890,17 @@ document.addEventListener("visibilitychange",()=>{
   else markDirty();
 });
 markDirty();
+
+/* ---------- deep-link ejecución desde radar-tareas ---------- */
+(function(){
+  const qs=new URLSearchParams(location.search);
+  const area=qs.get("exec_area")||"";
+  const title=qs.get("exec_title")||"";
+  const taskId=qs.get("exec_task")||"";
+  if(area||title||taskId){
+    setTimeout(()=>executeTaskRoute(area||"General",title||taskId),120);
+  }
+})();
 
 /* ---------- PWA ---------- */
 if("serviceWorker"in navigator){

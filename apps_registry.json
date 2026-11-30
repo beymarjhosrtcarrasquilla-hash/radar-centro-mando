@@ -1,13 +1,13 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-11-30T18:40:08-05:00",
+  "updated_at": "2026-11-30T18:53:24-05:00",
   "apps": [
     {
       "id": "radar-tareas",
       "name": "RADAR Tareas & Proyectos",
       "tag": "GitHub Pages · Supabase",
       "status": "live",
-      "version": "3.0.0",
+      "version": "5.0.0",
       "desc": "Gestor ejecutivo de tareas y proyectos con subtareas anidadas (0-100%), vista Destacadas/Hoy, horarios diferenciados Mar-Vie/Sáb-Lun y Marco de Decisión.",
       "url": "https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/",
       "repo": "https://github.com/beymarjhosrtcarrasquilla-hash/radar-tareas",
@@ -92,7 +92,7 @@
       "name": "Centro de Mando Tycoon (RADAR)",
       "tag": "GitHub Pages · ntfy.sh",
       "status": "live",
-      "version": "5.0.0",
+      "version": "7.0.0",
       "desc": "Estudio ejecutivo 2D en vivo del ecosistema, Marco de Decisión conectado a tareas reales, telemetría ntfy y auto-catálogo.",
       "url": "https://beymarjhosrtcarrasquilla-hash.github.io/radar-centro-mando/",
       "repo": "https://github.com/beymarjhosrtcarrasquilla-hash/radar-centro-mando",
@@ -115,11 +115,12 @@
     }
   ],
   "tasks_snapshot": {
-    "ultima_sync": "2026-11-30T18:40:07-05:00",
+    "ultima_sync": "2026-11-30T18:52:30-05:00",
     "pendientes_hoy": 0,
     "destacadas": 0,
     "proyectos_activos": 0,
     "vencidas_deadline": 0,
+    "completadas_24h": 0,
     "items": []
   }
 }
