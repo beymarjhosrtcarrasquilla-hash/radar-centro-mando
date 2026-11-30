@@ -1,14 +1,14 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-11-30T17:40:55-05:00",
+  "updated_at": "2026-11-30T18:21:47-05:00",
   "apps": [
     {
       "id": "radar-tareas",
       "name": "RADAR Tareas & Proyectos",
       "tag": "GitHub Pages · Supabase",
       "status": "live",
-      "version": "1.0.0",
-      "desc": "Gestor propio de tareas y proyectos con subtareas anidadas (0-100%), vista Destacadas/Hoy, horarios por día y Marco de Decisión.",
+      "version": "3.0.0",
+      "desc": "Gestor ejecutivo de tareas y proyectos con subtareas anidadas (0-100%), vista Destacadas/Hoy, horarios diferenciados Mar-Vie/Sáb-Lun y Marco de Decisión.",
       "url": "https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/",
       "repo": "https://github.com/beymarjhosrtcarrasquilla-hash/radar-tareas",
       "links": [
@@ -92,13 +92,13 @@
       "name": "Centro de Mando Tycoon (RADAR)",
       "tag": "GitHub Pages · ntfy.sh",
       "status": "live",
-      "version": "4.0.0",
-      "desc": "Topología viva del ecosistema, explorador de sedes/roles, telemetría ntfy y catálogo automático de apps.",
+      "version": "5.0.0",
+      "desc": "Estudio ejecutivo 2D en vivo del ecosistema, Marco de Decisión conectado a tareas reales, telemetría ntfy y auto-catálogo.",
       "url": "https://beymarjhosrtcarrasquilla-hash.github.io/radar-centro-mando/",
       "repo": "https://github.com/beymarjhosrtcarrasquilla-hash/radar-centro-mando",
       "links": [
         {
-          "label": "🌐 Website",
+          "label": "🌐 Abrir App",
           "url": "https://beymarjhosrtcarrasquilla-hash.github.io/radar-centro-mando/"
         },
         {
@@ -115,10 +115,87 @@
     }
   ],
   "tasks_snapshot": {
-    "ultima_sync": "2026-11-30T17:40:14-05:00",
+    "ultima_sync": "2026-11-30T18:21:44-05:00",
     "pendientes_hoy": 5,
     "destacadas": 3,
     "proyectos_activos": 1,
-    "vencidas_deadline": 0
+    "vencidas_deadline": 0,
+    "items": [
+      {
+        "id": "8439b1c1-731f-4553-9790-7835a566b964",
+        "titulo": "Arranque diario + Calistenia / Movilidad",
+        "lista": "Rutina",
+        "estado": "pendiente",
+        "progreso_pct": 0,
+        "prioridad": 2,
+        "es_destacada": true,
+        "fecha_recordatorio": "2026-11-30",
+        "hora_recordatorio": "06:20:00",
+        "fecha_limite": null,
+        "area_marco": "Deporte",
+        "subtareas_total": 0,
+        "subtareas_hechas": 0
+      },
+      {
+        "id": "add1f272-61b2-42bb-a4d3-72523a686a7d",
+        "titulo": "UNIAJC — Repaso Cálculo / Java NetBeans + Anki",
+        "lista": "Estudio",
+        "estado": "pendiente",
+        "progreso_pct": 0,
+        "prioridad": 2,
+        "es_destacada": false,
+        "fecha_recordatorio": "2026-11-30",
+        "hora_recordatorio": null,
+        "fecha_limite": null,
+        "area_marco": "Estudio",
+        "subtareas_total": 0,
+        "subtareas_hechas": 0
+      },
+      {
+        "id": "fab78b2f-51c1-466a-a5ba-d3445afecc5d",
+        "titulo": "Revisar ecosistema RADAR & Centro de Mando v4.0",
+        "lista": "Trabajo / Vibe Coding",
+        "estado": "pendiente",
+        "progreso_pct": 0,
+        "prioridad": 2,
+        "es_destacada": true,
+        "fecha_recordatorio": "2026-11-30",
+        "hora_recordatorio": null,
+        "fecha_limite": null,
+        "area_marco": "Trabajo / GN 125",
+        "subtareas_total": 0,
+        "subtareas_hechas": 0
+      },
+      {
+        "id": "690fa76f-d7bd-4b57-94c7-e6f7234fa80f",
+        "titulo": "Bandeja rápida: revisar mantenimiento GN 125",
+        "lista": "Pendientes",
+        "estado": "pendiente",
+        "progreso_pct": 0,
+        "prioridad": 3,
+        "es_destacada": false,
+        "fecha_recordatorio": "2026-11-30",
+        "hora_recordatorio": null,
+        "fecha_limite": null,
+        "area_marco": "Trabajo / GN 125",
+        "subtareas_total": 0,
+        "subtareas_hechas": 0
+      },
+      {
+        "id": "0eeab940-61ff-4e7d-a6e6-88b490754b28",
+        "titulo": "ON RAD4R — Lote 04",
+        "lista": "ON RAD4R",
+        "estado": "en_progreso",
+        "progreso_pct": 25,
+        "prioridad": 1,
+        "es_destacada": true,
+        "fecha_recordatorio": "2026-11-30",
+        "hora_recordatorio": null,
+        "fecha_limite": "2026-12-03T23:00:00+00:00",
+        "area_marco": "ON RAD4R",
+        "subtareas_total": 4,
+        "subtareas_hechas": 1
+      }
+    ]
   }
 }
