@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-11-30T17:40:55-05:00",
+  "apps": [
+    {
+      "id": "radar-tareas",
+      "name": "RADAR Tareas & Proyectos",
+      "tag": "GitHub Pages · Supabase",
+      "status": "live",
+      "version": "1.0.0",
+      "desc": "Gestor propio de tareas y proyectos con subtareas anidadas (0-100%), vista Destacadas/Hoy, horarios por día y Marco de Decisión.",
+      "url": "https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/",
+      "repo": "https://github.com/beymarjhosrtcarrasquilla-hash/radar-tareas",
+      "links": [
+        {
+          "label": "🌐 Abrir App",
+          "url": "https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/"
+        },
+        {
+          "label": "📦 Repo",
+          "url": "https://github.com/beymarjhosrtcarrasquilla-hash/radar-tareas",
+          "repo": 1
+        }
+      ],
+      "roles": [
+        "ceo",
+        "cio",
+        "dev",
+        "nube"
+      ],
+      "dock": true
+    },
+    {
+      "id": "frankbarber",
+      "name": "FrankBarber (Cali)",
+      "tag": "Cloudflare Pages · Supabase",
+      "status": "live",
+      "version": "2.4.0",
+      "desc": "Sistema de turnos y reservas para barbería (cliente, barbero y avisos en vivo a Telegram).",
+      "url": "https://fran-barbe.pages.dev",
+      "repo": "https://github.com/beymarjhosrtcarrasquilla-hash/barberia-turnos",
+      "links": [
+        {
+          "label": "🌐 Portal Cliente",
+          "url": "https://fran-barbe.pages.dev"
+        },
+        {
+          "label": "💈 Portal Barbero",
+          "url": "https://fran-barbe.pages.dev/barbero"
+        },
+        {
+          "label": "📦 Repo",
+          "url": "https://github.com/beymarjhosrtcarrasquilla-hash/barberia-turnos",
+          "repo": 1
+        }
+      ],
+      "roles": [
+        "dev",
+        "nube"
+      ],
+      "dock": true
+    },
+    {
+      "id": "onrad4r-estudio-catalogo",
+      "name": "ON RAD4R — Estudio y Catálogo",
+      "tag": "GitHub Pages",
+      "status": "live",
+      "version": "2.0.0",
+      "desc": "Estudio visual, catálogo oficial de prendas y flujos de diseño DTF.",
+      "url": "https://beymarjhosrtcarrasquilla-hash.github.io/onrad4r-estudio-catalogo/",
+      "repo": "https://github.com/beymarjhosrtcarrasquilla-hash/onrad4r-estudio-catalogo",
+      "links": [
+        {
+          "label": "🌐 Website",
+          "url": "https://beymarjhosrtcarrasquilla-hash.github.io/onrad4r-estudio-catalogo/"
+        },
+        {
+          "label": "📦 Repo",
+          "url": "https://github.com/beymarjhosrtcarrasquilla-hash/onrad4r-estudio-catalogo",
+          "repo": 1
+        }
+      ],
+      "roles": [
+        "dev",
+        "taller",
+        "nube"
+      ],
+      "dock": true
+    },
+    {
+      "id": "radar-centro-mando",
+      "name": "Centro de Mando Tycoon (RADAR)",
+      "tag": "GitHub Pages · ntfy.sh",
+      "status": "live",
+      "version": "4.0.0",
+      "desc": "Topología viva del ecosistema, explorador de sedes/roles, telemetría ntfy y catálogo automático de apps.",
+      "url": "https://beymarjhosrtcarrasquilla-hash.github.io/radar-centro-mando/",
+      "repo": "https://github.com/beymarjhosrtcarrasquilla-hash/radar-centro-mando",
+      "links": [
+        {
+          "label": "🌐 Website",
+          "url": "https://beymarjhosrtcarrasquilla-hash.github.io/radar-centro-mando/"
+        },
+        {
+          "label": "📦 Repo",
+          "url": "https://github.com/beymarjhosrtcarrasquilla-hash/radar-centro-mando",
+          "repo": 1
+        }
+      ],
+      "roles": [
+        "dev",
+        "nube"
+      ],
+      "dock": true
+    }
+  ],
+  "tasks_snapshot": {
+    "ultima_sync": "2026-11-30T17:40:14-05:00",
+    "pendientes_hoy": 5,
+    "destacadas": 3,
+    "proyectos_activos": 1,
+    "vencidas_deadline": 0
+  }
+}

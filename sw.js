@@ -1,5 +1,5 @@
-const V = "radar-cm-v3-5";
-const SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
+const V = "radar-cm-v4-0";
+const SHELL = ["./", "index.html", "apps_registry.json", "manifest.json", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(
     caches.open(V)

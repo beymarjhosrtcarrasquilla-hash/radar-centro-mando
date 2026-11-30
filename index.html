@@ -3,27 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Centro de Mando RADAR · Tycoon v3.1</title>
-<meta name="theme-color" content="#0b0e17">
+<title>Centro de Mando RADAR · Estudio v4.0</title>
+<meta name="theme-color" content="#080c16">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#0b0e17;--panel:#121827;--line:#26304a;--txt:#d7e0ff;--dim:#7a88b0;--amb:#ffb300;--grn:#39ff88;--red:#ff4d4d;--cy:#4fc3ff;--mg:#ff4fd8;--pur:#c792ea;--teal:#2ce6c6}
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:"Courier New",monospace;overflow:hidden;touch-action:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;cursor:grab}
-.hud{position:fixed;top:8px;left:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none;align-items:flex-start;z-index:5}
-.card{background:rgba(18,24,39,.92);border:2px solid var(--line);padding:6px 10px;font-size:12px;pointer-events:auto}
-.title{font-weight:bold;letter-spacing:1px;color:var(--cy)}
-.badge{display:inline-block;padding:2px 8px;border:2px solid;font-weight:bold}
-.live{color:var(--grn);border-color:var(--grn)}.stale{color:var(--amb);border-color:var(--amb)}.wait{color:var(--dim);border-color:var(--dim)}
-.flt-bar{display:flex;gap:4px;flex-wrap:wrap;pointer-events:auto;background:rgba(18,24,39,.92);border:2px solid var(--line);padding:4px 6px}
-.flt-btn{background:#0d1326;border:1px solid var(--line);color:var(--dim);padding:3px 8px;font:inherit;font-size:11px;cursor:pointer;white-space:nowrap}
+:root{--bg:#080c16;--panel:rgba(15,22,38,.94);--line:#243252;--txt:#e6eefc;--dim:#8496b8;--amb:#f59e0b;--grn:#22c55e;--red:#ef4444;--cy:#38bdf8;--mg:#e879f9;--pur:#a78bfa;--teal:#2dd4bf;--font-sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:radial-gradient(circle at top right,#101a32 0%,var(--bg) 60%);color:var(--txt);font-family:var(--font-sans);overflow:hidden;touch-action:none;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab}
+.hud{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:7px;flex-wrap:wrap;pointer-events:none;align-items:center;z-index:5}
+.card{background:rgba(15,22,38,.86);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:10px;padding:6px 11px;font-size:12px;pointer-events:auto;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.title{font-weight:700;letter-spacing:.3px;color:var(--cy)}
+.badge{display:inline-block;padding:2px 8px;border:1px solid;border-radius:999px;font-weight:700;font-family:var(--font-mono);font-size:11px}
+.live{color:var(--grn);border-color:rgba(34,197,94,.6);background:rgba(34,197,94,.1)}.stale{color:var(--amb);border-color:rgba(245,158,11,.6);background:rgba(245,158,11,.1)}.wait{color:var(--dim);border-color:var(--line)}
+.flt-bar{display:flex;gap:4px;flex-wrap:wrap;pointer-events:auto;background:rgba(15,22,38,.86);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:10px;padding:4px 6px}
+.flt-btn{background:rgba(10,15,28,.8);border:1px solid var(--line);border-radius:7px;color:var(--dim);padding:4px 9px;font:inherit;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .15s}
 .flt-btn:hover{border-color:var(--cy);color:var(--txt)}
-.flt-btn.active{background:#182442;border-color:var(--amb);color:var(--amb);font-weight:bold}
+.flt-btn.active{background:rgba(24,36,66,.95);border-color:var(--amb);color:var(--amb)}
 .flt-btn[data-flt="tg"].active{border-color:var(--cy);color:var(--cy)}
 .flt-btn[data-flt="drive"].active{border-color:var(--amb);color:var(--amb)}
 .flt-btn[data-flt="radar"].active{border-color:var(--grn);color:var(--grn)}
+.flt-btn[data-flt="apps"].active{border-color:var(--teal);color:var(--teal)}
+#sedeExplorer{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;max-width:calc(100vw - 24px);background:rgba(15,22,38,.88);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;padding:5px 8px;z-index:5;scrollbar-width:none;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#sedeExplorer::-webkit-scrollbar{display:none}
+.sede-btn{background:transparent;border:1px solid transparent;border-radius:999px;color:var(--dim);padding:4px 10px;font:inherit;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .15s}
+.sede-btn:hover{color:var(--txt);background:rgba(56,189,248,.12)}
+.sede-btn.active{color:var(--cy);border-color:rgba(56,189,248,.55);background:rgba(56,189,248,.15)}
+.tasks-live-box{background:rgba(10,16,30,.9);border:1px solid rgba(56,189,248,.4);border-radius:10px;padding:9px 10px;margin:8px 0}
+.tasks-live-head{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;color:var(--cy);margin-bottom:6px}
+.tasks-live-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:7px}
+.tl-stat{background:rgba(19,28,46,.9);border:1px solid var(--line);border-radius:7px;padding:4px 6px;text-align:center}
+.tl-val{font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--txt)}
+.tl-lbl{font-size:9px;color:var(--dim)}
 #layers{position:fixed;left:8px;bottom:8px;font-size:12px;display:flex;flex-direction:column;gap:4px;z-index:4}
 #layers label{cursor:pointer;display:flex;gap:6px;align-items:center}
 .leg i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:middle}
@@ -158,43 +170,46 @@ button.act:active{background:var(--grn);color:#000}
 .m-nbs{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;padding-top:7px;border-top:1px solid var(--line)}
 .m-nb{font-size:9.5px;padding:2px 6px;border:1px solid var(--pur);color:var(--pur);text-decoration:none;background:#17112b}
 .m-nb:hover{background:var(--pur);color:#000}
-#routePill{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(12,18,36,.95);border:2px solid var(--grn);padding:5px 10px;font-size:11px;display:none;align-items:center;gap:8px;z-index:8;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#routePill{position:fixed;bottom:56px;left:50%;transform:translateX(-50%);background:rgba(12,18,36,.95);backdrop-filter:blur(10px);border:1px solid var(--grn);border-radius:999px;padding:5px 12px;font-size:11px;display:none;align-items:center;gap:8px;z-index:8;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #routePill.open{display:flex}
-#routePill button{background:none;border:1px solid var(--red);color:var(--red);font:inherit;font-size:10px;padding:1px 6px;cursor:pointer}
+#routePill button{background:none;border:1px solid var(--red);border-radius:999px;color:var(--red);font:inherit;font-size:10px;padding:1px 7px;cursor:pointer}
 .t-short,.mob-only,#mobActions{display:none}
 @media(max-width:768px){
   .hud{top:4px;left:4px;right:4px;gap:3px;flex-wrap:wrap;align-items:center}
-  .hud .card,.btn-dock{padding:3px 6px;font-size:11px;white-space:nowrap}
+  .hud .card,.btn-dock{padding:4px 7px;font-size:11px;white-space:nowrap}
   .t-full,.beat-detail{display:none}
   .t-short{display:inline}
   .t-ver{font-size:10px}
   #beat{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:center}
-  .badge{padding:1px 5px;font-size:10px}
+  .badge{padding:1px 6px;font-size:10px}
   .mob-only{display:inline-flex;align-items:center;justify-content:center;color:var(--cy);cursor:pointer;font:inherit}
-  .flt-bar{width:100%;overflow-x:auto;flex-wrap:nowrap;padding:2px 4px;gap:3px;scrollbar-width:none}
+  .flt-bar{width:100%;overflow-x:auto;flex-wrap:nowrap;padding:3px 5px;gap:3px;scrollbar-width:none}
   .flt-bar::-webkit-scrollbar{display:none}
-  .flt-btn{padding:2px 6px;font-size:10px}
-  .leg{display:none;position:fixed;top:64px;right:4px;left:4px;z-index:6;flex-wrap:wrap;gap:8px;white-space:normal}
+  .flt-btn{padding:3px 7px;font-size:10px}
+  .leg{display:none;position:fixed;top:74px;right:4px;left:4px;z-index:6;flex-wrap:wrap;gap:8px;white-space:normal}
   .leg.open{display:flex}
-  #install{position:fixed;top:64px;right:4px;z-index:6}
-  #layers{display:none;left:4px;right:4px;bottom:44px;z-index:6;padding:8px 10px}
+  #install{position:fixed;top:74px;right:4px;z-index:6}
+  #layers{display:none;left:4px;right:4px;bottom:56px;z-index:6;padding:8px 10px}
   #layers.open{display:flex}
-  #mobActions{display:flex;position:fixed;right:4px;bottom:6px;gap:5px;z-index:4}
+  #mobActions{display:flex;position:fixed;right:6px;bottom:54px;gap:5px;z-index:4}
   #mobActions .card{padding:5px 8px;font-size:11px;color:var(--txt);cursor:pointer;font:inherit}
+  #sedeExplorer{bottom:6px;padding:4px 6px;max-width:calc(100vw - 12px)}
+  .sede-btn{padding:3px 8px;font-size:10px}
 }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div class="hud" id="hudBar">
-  <div class="card"><span class="title">▣ <span class="t-full">CENTRO DE MANDO RADAR · ON RAD4R</span><span class="t-short">RADAR</span></span> <span class="t-ver" style="color:var(--dim)">v3.1</span></div>
+  <div class="card"><span class="title">▣ <span class="t-full">CENTRO DE MANDO RADAR · ESTUDIO</span><span class="t-short">RADAR</span></span> <span class="t-ver" style="color:var(--dim)">v4.0</span></div>
   <div class="card" id="beat"><span class="badge wait">Esperando latido…</span></div>
   <button class="btn-dock" id="btnDock" type="button">⚡ Dock</button>
   <div class="flt-bar" id="fltBar">
-    <button class="flt-btn active" type="button" data-flt="all">🌐 Todo el Flujo</button>
-    <button class="flt-btn" type="button" data-flt="tg">✈ Conexiones Telegram</button>
-    <button class="flt-btn" type="button" data-flt="drive">🗄 Accesos a Drive</button>
-    <button class="flt-btn" type="button" data-flt="radar">🛠 Coordinación Radar</button>
+    <button class="flt-btn active" type="button" data-flt="all">🌐 Todo</button>
+    <button class="flt-btn" type="button" data-flt="tg">✈ Telegram</button>
+    <button class="flt-btn" type="button" data-flt="drive">🗄 Drive</button>
+    <button class="flt-btn" type="button" data-flt="radar">🛠 Radar</button>
+    <button class="flt-btn" type="button" data-flt="apps">☁ Apps / Supabase</button>
     <button class="btn-marco" id="btnMarcoTop" type="button">🧭 Marco de Decisión</button>
   </div>
   <div class="card leg" id="legCard"><i style="background:var(--amb)"></i>Órdenes/Drive <i style="background:var(--grn)"></i>Radar/Resultados <i style="background:var(--cy)"></i>Telegram <i style="background:var(--mg)"></i>Taller <i style="background:var(--red)"></i>Alertas</div>
@@ -216,6 +231,16 @@ button.act:active{background:var(--grn);color:#000}
   <button class="card" id="btnLayers" type="button">⚙ Capas</button>
   <button class="card" id="resetMob" type="button">⌖ Centrar</button>
 </div>
+<nav id="sedeExplorer" aria-label="Explorador de Sedes y Roles">
+  <button class="sede-btn" type="button" data-sede="ceo">👑 CEO</button>
+  <button class="sede-btn" type="button" data-sede="cio">🧭 CIO</button>
+  <button class="sede-btn" type="button" data-sede="telegram">✈ Telegram</button>
+  <button class="sede-btn" type="button" data-sede="windows">🖥 Windows/Radar</button>
+  <button class="sede-btn" type="button" data-sede="linux">🐧 Linux OSINT</button>
+  <button class="sede-btn" type="button" data-sede="taller">🧵 Taller</button>
+  <button class="sede-btn" type="button" data-sede="drive">🗄 Drive</button>
+  <button class="sede-btn" type="button" data-sede="nube">☁ Nube &amp; Apps</button>
+</nav>
 <aside id="insp"><button class="x" id="ix">✕</button><div id="ibody"></div></aside>
 <div id="marcoModal" role="dialog" aria-modal="true" aria-label="Marco de Decisión CEO">
   <div class="marco-card">
@@ -487,7 +512,7 @@ const PIPES=[
   pts:[[940,260],[895,260],[895,292],[860,292]]},
  {id:"taller-tg",a:"taller",b:"telegram",bi:false,col:"#ff4fd8",ly:"core",grp:["tg"],label:"Renders 3D / DTF",
   pts:[[940,460],[895,460],[895,342],[860,342]]},
- {id:"nube-tg",a:"nube",b:"telegram",bi:false,col:"#39ff88",ly:"core",grp:["tg"],label:"Citas / Pedidos",
+ {id:"nube-tg",a:"nube",b:"telegram",bi:false,col:"#39ff88",ly:"core",grp:["tg","apps"],label:"Citas / Pedidos / Tareas",
   pts:[[720,580],[720,385]]},
 
  // Agente Radar coordinación + Drive + SSH + Nube
@@ -499,7 +524,7 @@ const PIPES=[
   pts:[[838,192],[940,192]]},
  {id:"radar-taller",a:"windows",b:"taller",bi:true,col:"#ff4fd8",ly:"core",grp:["radar"],label:"Coordina Diseñador",
   pts:[[500,455],[940,455]]},
- {id:"dev-nube",a:"windows",b:"nube",bi:true,col:"#2ce6c6",ly:"core",grp:["radar"],label:"Apps & Centinela QA",
+ {id:"dev-nube",a:"windows",b:"nube",bi:true,col:"#2ce6c6",ly:"core",grp:["radar","apps"],label:"Apps & Centinela QA",
   pts:[[430,520],[430,552],[635,552],[635,580]]},
 
  // Google Drive conexiones adicionales (Taller y Linux Mint)
@@ -529,14 +554,45 @@ function copyTxt(v){
   toast("Copiado: "+v);
 }
 
-/* ---------- Dock de Lanzamiento Rápido v3.0 ---------- */
+ /* ---------- Registro Automático de Apps (apps_registry.json) ---------- */
+let APPS_REG=[
+  {id:"radar-tareas",name:"RADAR Tareas & Proyectos",tag:"GitHub Pages · Supabase",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/",repo:"https://github.com/beymarjhosrtcarrasquilla-hash/radar-tareas",desc:"Gestor propio de tareas y proyectos con subtareas (0-100%), Destacadas/Hoy y Marco de Decisión.",links:[{label:"🌐 Abrir App",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/"},{label:"📦 Repo",url:"https://github.com/beymarjhosrtcarrasquilla-hash/radar-tareas",repo:1}],roles:["ceo","cio","dev","nube"],dock:true},
+  {id:"frankbarber",name:"FrankBarber (Cali)",tag:"Cloudflare Pages · Supabase",url:"https://fran-barbe.pages.dev",repo:"https://github.com/beymarjhosrtcarrasquilla-hash/barberia-turnos",desc:"Sistema de turnos y reservas para barbería (cliente, barbero y avisos a Telegram).",links:[{label:"🌐 Portal Cliente",url:"https://fran-barbe.pages.dev"},{label:"💈 Portal Barbero",url:"https://fran-barbe.pages.dev/barbero"},{label:"📦 Repo",url:"https://github.com/beymarjhosrtcarrasquilla-hash/barberia-turnos",repo:1}],roles:["dev","nube"],dock:true},
+  {id:"onrad4r-estudio-catalogo",name:"ON RAD4R — Estudio y Catálogo",tag:"GitHub Pages",url:"https://beymarjhosrtcarrasquilla-hash.github.io/onrad4r-estudio-catalogo/",repo:"https://github.com/beymarjhosrtcarrasquilla-hash/onrad4r-estudio-catalogo",desc:"Estudio visual, catálogo oficial de prendas y flujos de diseño.",links:[{label:"🌐 Website",url:"https://beymarjhosrtcarrasquilla-hash.github.io/onrad4r-estudio-catalogo/"},{label:"📦 Repo",url:"https://github.com/beymarjhosrtcarrasquilla-hash/onrad4r-estudio-catalogo",repo:1}],roles:["dev","taller","nube"],dock:true},
+  {id:"radar-centro-mando",name:"Centro de Mando Tycoon (RADAR)",tag:"GitHub Pages · ntfy.sh",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-centro-mando/",repo:"https://github.com/beymarjhosrtcarrasquilla-hash/radar-centro-mando",desc:"Topología viva del ecosistema, explorador de sedes/roles y catálogo automático de apps.",links:[{label:"🌐 Website",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-centro-mando/"},{label:"📦 Repo",url:"https://github.com/beymarjhosrtcarrasquilla-hash/radar-centro-mando",repo:1}],roles:["dev","nube"],dock:true}
+];
+let TASKS_SNAP={ultima_sync:"—",pendientes_hoy:"—",destacadas:"—",proyectos_activos:"—",vencidas_deadline:"—"};
+
+function applyAppsRegistry(reg){
+  if(reg&&Array.isArray(reg.apps)&&reg.apps.length)APPS_REG=reg.apps;
+  if(reg&&reg.tasks_snapshot)TASKS_SNAP=reg.tasks_snapshot;
+  const dockAppsCat=DOCK_CATS.find(c=>c.id==="prod_apps");
+  if(dockAppsCat){
+    dockAppsCat.items=[];
+    APPS_REG.filter(a=>a.dock!==false).forEach(a=>{
+      dockAppsCat.items.push({label:`🚀 ${a.name}`,meta:a.tag,url:a.url});
+      if(a.repo)dockAppsCat.items.push({label:`📦 ${a.name} — Repo`,meta:a.repo.replace("https://github.com/beymarjhosrtcarrasquilla-hash/",""),url:a.repo});
+    });
+  }
+  const devRole=OFFICE_ROLES.windows&&OFFICE_ROLES.windows.find(r=>r.id==="dev");
+  if(devRole)devRole.apps=APPS_REG.filter(a=>!a.roles||a.roles.includes("dev"));
+  const nubeRole=OFFICE_ROLES.nube&&OFFICE_ROLES.nube.find(r=>r.id==="apps_cloud");
+  if(nubeRole)nubeRole.apps=APPS_REG.filter(a=>!a.roles||a.roles.includes("nube"));
+  renderDock();
+  if(sel)renderInsp();
+}
+
+/* ---------- Dock de Lanzamiento Rápido v4.0 ---------- */
 const DOCK_CATS=[
  {title:"Agentes & Chats",items:[
+  {label:"✅ RADAR Tareas & Proyectos",meta:"radar-tareas (Supabase + PWA)",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/"},
   {label:"✈ Telegram Radar (@Rad4r2076_bot)",meta:"Chat directo con el agente",url:"https://t.me/Rad4r2076_bot"},
   {label:"✨ Gemini Web",meta:"gemini.google.com/app",url:"https://gemini.google.com/app"},
   {label:"🧪 Google AI Studio",meta:"aistudio.google.com",url:"https://aistudio.google.com/"}
  ]},
- {title:"Aplicaciones en Producción & Repos",items:[
+ {id:"prod_apps",title:"Aplicaciones en Producción & Repos (Auto-Catálogo)",items:[
+  {label:"✅ RADAR Tareas & Proyectos",meta:"GitHub Pages · Supabase",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/"},
+  {label:"📦 RADAR Tareas — Repo GitHub",meta:"radar-tareas",url:"https://github.com/beymarjhosrtcarrasquilla-hash/radar-tareas"},
   {label:"💈 FrankBarber — Portal Cliente",meta:"fran-barbe.pages.dev",url:"https://fran-barbe.pages.dev"},
   {label:"💈 FrankBarber — Portal Barbero",meta:"fran-barbe.pages.dev/barbero",url:"https://fran-barbe.pages.dev/barbero"},
   {label:"📦 FrankBarber — Repo GitHub",meta:"barberia-turnos",url:"https://github.com/beymarjhosrtcarrasquilla-hash/barberia-turnos"},
@@ -581,6 +637,7 @@ function toggleDock(force){
   d.classList.toggle("open",open);$("btnDock").classList.toggle("active",open);
 }
 renderDock();
+fetch("./apps_registry.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(reg=>{if(reg)applyAppsRegistry(reg)}).catch(()=>{});
 $("btnDock").onclick=()=>toggleDock();
 $("dx").onclick=()=>toggleDock(false);
 addEventListener("keydown",e=>{if(e.key==="Escape"){toggleDock(false);$("insp").classList.remove("open");openMarco(false)}});
@@ -1228,9 +1285,14 @@ function toolStatus(tl,st){
 }
 const NODE_QUICK={
   ceo:[
+    {label:"✅ RADAR Tareas",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/"},
     {label:"🧭 Marco de Decisión",action:"marco"},
     {label:"📓 Abrir Cuaderno",url:"https://gemini.google.com/notebook/dc93a1f9-196f-488f-b9ab-f3d033eb5819",nb:1},
     {label:"✈ @Rad4r2076_bot",url:"https://t.me/Rad4r2076_bot"}
+  ],
+  cio:[
+    {label:"✅ RADAR Tareas",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/"},
+    {label:"📓 Cuaderno CIO",url:"https://gemini.google.com/notebook/2eb0fa51-9560-4d19-9ad7-834d1cbc77c1",nb:1}
   ],
   telegram:[{label:"✈ Abrir @Rad4r2076_bot",url:"https://t.me/Rad4r2076_bot"}],
   windows:[
@@ -1253,12 +1315,25 @@ const NODE_QUICK={
     {label:"📋 02_Resultados",copy:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\02_Resultados"}
   ],
   nube:[
+    {label:"✅ RADAR Tareas",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/"},
     {label:"💈 FrankBarber",url:"https://fran-barbe.pages.dev"},
     {label:"💈 Barbero",url:"https://fran-barbe.pages.dev/barbero"},
     {label:"🗄 Supabase",url:"https://supabase.com/dashboard/project/tubvnxcuwtnyfckkqtpk"},
     {label:"☁ Cloudflare",url:"https://dash.cloudflare.com/"}
   ]
 };
+function focusNode(id){
+  const n=NB[id];if(!n)return;
+  sel=n.id;
+  selRole=(OFFICE_ROLES[n.id]&&OFFICE_ROLES[n.id][0]?OFFICE_ROLES[n.id][0].id:null);
+  cam.z=Math.max(cam.z,0.82);
+  cam.x=W/2-n.x*cam.z-(W>768?180:0);
+  cam.y=H/2-n.y*cam.z;
+  document.querySelectorAll(".sede-btn").forEach(b=>b.classList.toggle("active",b.dataset.sede===id));
+  renderInsp();
+  $("insp").classList.add("open");
+}
+document.querySelectorAll(".sede-btn").forEach(b=>b.addEventListener("click",()=>focusNode(b.dataset.sede)));
 function renderInsp(){
   const n=NB[sel];if(!n)return;
   const roles=OFFICE_ROLES[n.id]||[];
@@ -1290,7 +1365,24 @@ function renderInsp(){
       h+=`</div>`;
     }
     const r=roles.find(x=>x.id===selRole)||roles[0];
+    document.querySelectorAll(".sede-btn").forEach(b=>b.classList.toggle("active",b.dataset.sede===n.id));
     h+=`<div class="role-box"><div class="role-box-head">${r.ic} ${esc(r.title)}</div><div class="role-box-desc">${esc(r.desc)}</div>`;
+    if(r.id==="ceo_dir"||r.id==="cio_arq"||r.id==="dev"||r.id==="apps_cloud"){
+      const ts=TASKS_SNAP||{};
+      h+=`<div class="tasks-live-box">
+        <div class="tasks-live-head"><span>✅ Tareas &amp; Proyectos (radar-tareas)</span><a class="app-btn" style="padding:2px 7px;font-size:10px" href="https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/" target="_blank" rel="noopener noreferrer">↗ Abrir App</a></div>
+        <div class="tasks-live-grid">
+          <div class="tl-stat"><div class="tl-val" style="color:var(--amb)">${esc(ts.pendientes_hoy??"—")}</div><div class="tl-lbl">Hoy</div></div>
+          <div class="tl-stat"><div class="tl-val" style="color:var(--cy)">${esc(ts.destacadas??"—")}</div><div class="tl-lbl">★ Fijadas</div></div>
+          <div class="tl-stat"><div class="tl-val" style="color:var(--grn)">${esc(ts.proyectos_activos??"—")}</div><div class="tl-lbl">Proyectos</div></div>
+          <div class="tl-stat"><div class="tl-val" style="color:${Number(ts.vencidas_deadline)>0?"var(--red)":"var(--dim)"}">${esc(ts.vencidas_deadline??"—")}</div><div class="tl-lbl">Vencidas</div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:var(--dim)">
+          <span>Sync: ${esc(ts.ultima_sync?String(ts.ultima_sync).slice(0,16).replace("T"," "):"—")}</span>
+          <a style="color:var(--amb);text-decoration:none" href="https://github.com/beymarjhosrtcarrasquilla-hash/radar-tareas" target="_blank" rel="noopener noreferrer">📦 Repo</a>
+        </div>
+      </div>`;
+    }
     if(r.id==="radar"){
       const ql=getRadarLive(),gm=poolMeta(ql.google),cm=poolMeta(ql.claude);
       const qTime=ql.ts?new Date(ql.ts*1000).toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"}):"—";
