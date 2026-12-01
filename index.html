@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Centro de Mando Tycoon · RADAR v9.0</title>
+<title>Centro de Mando Tycoon · RADAR v9.1</title>
 <meta name="theme-color" content="#090612">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -281,7 +281,7 @@ button.act:hover{background:var(--grn);color:#090612}
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
       </span>
       <span class="title"><span class="t-full">CENTRO DE MANDO</span><span class="t-short">RADAR</span></span>
-      <span class="ver-pill">v9.0</span>
+      <span class="ver-pill">v9.1</span>
     </div>
     <div class="card" id="beat"><span class="badge wait">Esperando latido…</span></div>
   </div>
@@ -375,7 +375,8 @@ let T=null;
 let lastRx=0;
 const cv=document.getElementById("c"), cx=cv.getContext("2d");
 let W,H,DPR=Math.min(2,window.devicePixelRatio||1);
-const cam={x:0,y:0,z:1};
+const cam={x:0,y:0,z:1}, camT={x:0,y:0,z:1};
+let camAnim=false;
 const WORLD={w:1360,h:790};
 
 /* ---------- nodos del ecosistema real ---------- */
@@ -1286,11 +1287,11 @@ function executeTaskRoute(area,title){
   if(destNode&&NB[destNode]){
     sel=destNode;
     if(destRole)selRole=destRole;
-    fitToScreen();
+    fitToScreen(false);
     renderInsp();
     $("insp").classList.add("open");
   }else{
-    fitToScreen();
+    fitToScreen(false);
   }
 }
 function setRoute(rt){
@@ -1440,46 +1441,66 @@ setInterval(()=>{if(!document.hidden)refreshBadge()},1000);
 
 /* ---------- camara ---------- */
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);markDirty()}
-function fitToScreen(){
+function setCamTarget(x,y,z,instant){
+  camT.x=x;camT.y=y;camT.z=z;
+  if(instant){cam.x=x;cam.y=y;cam.z=z;camAnim=false;}
+  else{camAnim=true;}
+  markDirty();
+}
+function stepCam(){
+  if(!camAnim)return;
+  const k=0.16;
+  cam.x+=(camT.x-cam.x)*k;
+  cam.y+=(camT.y-cam.y)*k;
+  cam.z+=(camT.z-cam.z)*k;
+  if(Math.abs(camT.x-cam.x)<0.35&&Math.abs(camT.y-cam.y)<0.35&&Math.abs(camT.z-cam.z)<0.001){
+    cam.x=camT.x;cam.y=camT.y;cam.z=camT.z;camAnim=false;
+  }
+}
+function fitToScreen(instant){
   let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
   N.forEach(n=>{minX=Math.min(minX,n.x-n.w/2);minY=Math.min(minY,n.y-n.h/2);maxX=Math.max(maxX,n.x+n.w/2);maxY=Math.max(maxY,n.y+n.h/2)});
-  const bw=maxX-minX+30,bh=maxY-minY+30,cxW=(minX+maxX)/2,cyW=(minY+maxY)/2;
+  const bw=maxX-minX+30,bh=maxY-minY+42,cxW=(minX+maxX)/2,cyW=(minY+maxY)/2;
   const mob=W<=768,padX=mob?10:36,hud=$("hudBar"),sedeEl=$("sedeExplorer");
   const topH=hud?Math.ceil(hud.getBoundingClientRect().bottom)+10:(mob?70:78);
   const botH=sedeEl?Math.ceil(H-sedeEl.getBoundingClientRect().top)+10:(mob?54:74);
   const aw=Math.max(100,W-padX*2),ah=Math.max(100,H-topH-botH);
-  cam.z=Math.max(.22,Math.min(1.4,Math.min(aw/bw,ah/bh)));
-  cam.x=W/2-cxW*cam.z;cam.y=topH+ah/2-cyW*cam.z;
-  markDirty();
+  const tz=Math.max(.22,Math.min(1.4,Math.min(aw/bw,ah/bh)));
+  setCamTarget(W/2-cxW*tz,topH+ah/2-cyW*tz,tz,!!instant);
 }
 let _rszT=0;
-addEventListener("resize",()=>{clearTimeout(_rszT);_rszT=setTimeout(resize,80)});resize();fitToScreen();
-$("reset").onclick=()=>{fitToScreen();$("cfgPop").classList.remove("open")};
+addEventListener("resize",()=>{clearTimeout(_rszT);_rszT=setTimeout(resize,80)});resize();fitToScreen(true);
+$("reset").onclick=()=>{fitToScreen(false);$("cfgPop").classList.remove("open")};
 $("btnCfg").onclick=e=>{e.stopPropagation();$("cfgPop").classList.toggle("open")};
 document.addEventListener("click",e=>{if(!$("cfgPop").contains(e.target)&&e.target!==$("btnCfg"))$("cfgPop").classList.remove("open")});
 const ptrs=new Map();let drag=null,pinch=null,moved=0;
-cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0;
+cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0;camAnim=false;
   if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};
   if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:cam.z};drag=null}});
 cv.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
   if(ptrs.size===2&&pinch){const [a,b]=[...ptrs.values()];const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;zoomAt(mx,my,pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d);moved=9;markDirty()}
-  else if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.hypot(dx,dy));cam.x=drag.cx+dx;cam.y=drag.cy+dy;markDirty()}});
+  else if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.hypot(dx,dy));cam.x=camT.x=drag.cx+dx;cam.y=camT.y=drag.cy+dy;markDirty()}});
 const up=e=>{if(ptrs.size===1&&moved<6&&ptrs.has(e.pointerId))tap(e.clientX,e.clientY);ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(ptrs.size===0)drag=null};
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
-function zoomAt(mx,my,nz){nz=Math.max(.25,Math.min(4,nz));const wx=(mx-cam.x)/cam.z,wy=(my-cam.y)/cam.z;cam.z=nz;cam.x=mx-wx*nz;cam.y=my-wy*nz;markDirty()}
+function zoomAt(mx,my,nz){camAnim=false;nz=Math.max(.25,Math.min(4,nz));const wx=(mx-cam.x)/cam.z,wy=(my-cam.y)/cam.z;cam.z=camT.z=nz;cam.x=camT.x=mx-wx*nz;cam.y=camT.y=my-wy*nz;markDirty()}
 cv.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,cam.z*(e.deltaY<0?1.12:1/1.12))},{passive:false});
 
 /* ---------- inspector por oficina y rol ---------- */
 let sel=null,selRole=null;
 const roleBoxes=[];
+function revealIfCovered(n){
+  if(!n||W<=768)return;
+  const sx=n.x*cam.z+cam.x, rightEdge=sx+(n.w/2)*cam.z, limit=W-440;
+  if(rightEdge>limit)setCamTarget(cam.x-(rightEdge-limit),cam.y,cam.z,false);
+}
 function tap(px,py){
   const wx=(px-cam.x)/cam.z,wy=(py-cam.y)/cam.z;
   const hit=roleBoxes.find(b=>wx>=b.x&&wx<=b.x+b.w&&wy>=b.y&&wy<=b.y+b.h);
-  if(hit){sel=hit.officeId;selRole=hit.roleId;renderInsp();$("insp").classList.add("open");markDirty();return}
+  if(hit){sel=hit.officeId;selRole=hit.roleId;renderInsp();$("insp").classList.add("open");revealIfCovered(NB[hit.officeId]);markDirty();return}
   const n=[...N].reverse().find(n=>Math.abs(wx-n.x)<=n.w/2&&Math.abs(wy-n.y)<=n.h/2);
   if(n){
     if(sel!==n.id)selRole=(OFFICE_ROLES[n.id]&&OFFICE_ROLES[n.id][0]?OFFICE_ROLES[n.id][0].id:null);
-    sel=n.id;renderInsp();$("insp").classList.add("open");
+    sel=n.id;renderInsp();$("insp").classList.add("open");revealIfCovered(n);
   }else{sel=null;selRole=null;$("insp").classList.remove("open")}
   markDirty();
 }
@@ -1511,9 +1532,8 @@ function focusNode(id){
   const n=NB[id];if(!n)return;
   sel=n.id;
   selRole=(OFFICE_ROLES[n.id]&&OFFICE_ROLES[n.id][0]?OFFICE_ROLES[n.id][0].id:null);
-  cam.z=Math.max(cam.z,0.82);
-  cam.x=W/2-n.x*cam.z-(W>768?210:0);
-  cam.y=H/2-n.y*cam.z;
+  const tz=Math.max(cam.z,0.88);
+  setCamTarget(W/2-n.x*tz-(W>768?210:0),H/2-n.y*tz,tz,false);
   document.querySelectorAll(".sede-btn").forEach(b=>b.classList.toggle("active",b.dataset.sede===id));
   renderInsp();
   $("insp").classList.add("open");
@@ -1543,7 +1563,7 @@ function renderInsp(){
     h+=`</div>`;
   }
   if(r){
-    h+=`<div class="insp-skill"><div class="insp-lbl">Habilidad / Qué hace</div><div class="insp-skill-txt">${esc(r.desc)}</div></div>`;
+    h+=`<div class="insp-skill"><div class="insp-lbl" style="display:flex;justify-content:space-between;align-items:center"><span>Habilidad</span><span style="color:var(--mg);font-family:var(--font-mono)">${esc(r.tag)}</span></div><div class="insp-skill-txt">${esc(r.desc)}</div></div>`;
     if(r.id==="radar"){
       const ql=getRadarLive(),gm=poolMeta(ql.google),cm=poolMeta(ql.claude);
       const qTime=ql.ts?new Date(ql.ts*1000).toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"}):"—";
@@ -1635,46 +1655,132 @@ function txt(s,x,y,c,sz,al,mono=false){
 }
 function building(n,led){
   const x=n.x-n.w/2,y=n.y-n.h/2;
-  rrect(x,y,n.w,n.h,12,"rgba(21,14,38,0.92)","rgba(192,132,252,0.22)",1.2);
-  // Piso cenital Tycoon con sutiles juntas de loseta
+  // Sombra de piso limpia (cero shadowBlur) + volumen extruido 3D cenital
+  rrect(x+6,y+11,n.w,n.h,13,"rgba(3,1,8,0.68)",null);
+  rrect(x,y+6,n.w,n.h,12,"#0B0616","rgba(168,85,247,0.32)",1);
+  cx.save();cx.globalAlpha=0.32;px(x+14,y+n.h+1,n.w-28,2,n.col);cx.restore();
+  // Losa superior de la oficina
+  rrect(x,y,n.w,n.h,12,"rgba(21,14,38,0.95)","rgba(192,132,252,0.28)",1.2);
+  // Piso cenital Tycoon con losetas y bisel superior
   cx.save();
   cx.beginPath();cx.roundRect(x,y,n.w,n.h,12);cx.clip();
   px(x,y,n.w,3,n.col);
-  cx.strokeStyle="rgba(168,85,247,0.06)";cx.lineWidth=1;
+  px(x+12,y+3,n.w-24,1,"rgba(245,243,255,0.14)");
+  cx.strokeStyle="rgba(168,85,247,0.065)";cx.lineWidth=1;
   for(let gx=x+48;gx<x+n.w;gx+=48){cx.beginPath();cx.moveTo(gx,y+24);cx.lineTo(gx,y+n.h);cx.stroke();}
   for(let gy=y+48;gy<y+n.h;gy+=48){cx.beginPath();cx.moveTo(x,gy);cx.lineTo(x+n.w,gy);cx.stroke();}
   cx.restore();
-  if(sel===n.id){cx.save();cx.strokeStyle="#E879F9";cx.lineWidth=2;cx.setLineDash([6,4]);cx.beginPath();cx.roundRect(x-4,y-4,n.w+8,n.h+8,14);cx.stroke();cx.restore()}
+  if(sel===n.id){cx.save();cx.strokeStyle="#E879F9";cx.lineWidth=2;cx.setLineDash([6,4]);cx.beginPath();cx.roundRect(x-5,y-5,n.w+10,n.h+11,15);cx.stroke();cx.restore()}
   // Etiqueta discreta de infraestructura / zona
   const infraTxt=(n.infra||n.name).toUpperCase();
   cx.font='600 8px "JetBrains Mono",monospace';
   const iw=Math.min(n.w-42,cx.measureText(infraTxt).width+14);
-  rrect(x+10,y+8,iw,15,7,"rgba(9,6,18,0.82)","rgba(192,132,252,0.25)",1);
+  rrect(x+10,y+8,iw,15,7,"rgba(9,6,18,0.86)","rgba(192,132,252,0.28)",1);
   txt(infraTxt,x+10+iw/2,y+15.5,"#C4B5FD",7.5,"center",true);
   if(led!=null){
-    cx.save();cx.fillStyle=led;cx.globalAlpha=0.26;
+    cx.save();cx.fillStyle=led;cx.globalAlpha=0.28;
     cx.beginPath();cx.arc(x+n.w-14,y+15.5,7,0,Math.PI*2);cx.fill();
     cx.globalAlpha=1;cx.beginPath();cx.arc(x+n.w-14,y+15.5,3.8,0,Math.PI*2);cx.fill();cx.restore();
   }
 }
-function drawTycoonAvatar(ax,ay,roleId,accent,liveOn,t){
-  // Tapete cenital bajo la estación
-  rrect(ax-24,ay-16,48,34,8,"rgba(27,18,48,0.75)",liveOn===false?"rgba(156,163,175,0.2)":"rgba(192,132,252,0.22)",1);
-  // Escritorio / consola cenital
-  rrect(ax-20,ay-13,40,12,4,"#150E26",accent,1.2);
-  // Monitor(es) o mesa de diseño según rol
-  if(roleId==="dev"||roleId==="radar"){
-    px(ax-15,ay-11,13,3,accent);
-    px(ax+2,ay-11,13,3,"#38BDF8");
+function drawRoleProps(ax,ay,roleId,accent,liveOn,t){
+  const pulse=hasAnim()?(0.65+0.35*Math.sin(t/280+ax)):0.85;
+  if(roleId==="ceo_dir"){
+    // Mesa ejecutiva en L + taza + insignia dorada
+    rrect(ax-24,ay-14,48,13,4,"#1B1230","#FBBF24",1.2);
+    rrect(ax+13,ay-4,10,16,3,"#150E26","rgba(251,191,36,0.5)",0.9);
+    px(ax-14,ay-11,18,5,"rgba(251,191,36,0.22)");
+    cx.fillStyle="#FBBF24";cx.beginPath();cx.arc(ax+18,ay+1,2.4,0,Math.PI*2);cx.fill();
+  }else if(roleId==="cio_arq"){
+    // Consola táctica + brújula holográfica
+    rrect(ax-22,ay-14,44,12,5,"#150E26",accent,1.2);
+    cx.save();cx.strokeStyle=accent;cx.globalAlpha=0.7*pulse;cx.lineWidth=1.2;
+    cx.beginPath();cx.arc(ax,ay-8,4.2,0,Math.PI*2);cx.stroke();
+    cx.fillStyle="#E879F9";cx.beginPath();cx.arc(ax,ay-8,1.5,0,Math.PI*2);cx.fill();
+    cx.restore();
+    px(ax-17,ay-10,8,4,"rgba(192,132,252,0.35)");
+    px(ax+9,ay-10,8,4,"rgba(56,189,248,0.35)");
+  }else if(roleId==="tareas_hub"){
+    // Tablero kanban cenital + dial brújula
+    rrect(ax-22,ay-14,44,12,4,"#150E26",accent,1.2);
+    px(ax-17,ay-11,9,5,"#34D399");
+    px(ax-5,ay-11,9,5,"#FBBF24");
+    px(ax+7,ay-11,9,5,"#C084FC");
+  }else if(roleId==="tg_hub"){
+    // Hub de transmisión con ondas de señal
+    rrect(ax-21,ay-13,42,12,4,"#150E26",accent,1.2);
+    px(ax-14,ay-10,12,4,"#38BDF8");
+    px(ax+2,ay-10,12,4,"#34D399");
+    cx.save();cx.strokeStyle="#38BDF8";cx.globalAlpha=0.55*pulse;cx.lineWidth=1.1;
+    cx.beginPath();cx.arc(ax+20,ay-13,5,-Math.PI*0.7,0);cx.stroke();
+    cx.beginPath();cx.arc(ax+20,ay-13,8,-Math.PI*0.7,0);cx.stroke();
+    cx.restore();
+  }else if(roleId==="dev"){
+    // Estudio de ingeniería: 3 monitores con líneas de código + mini torre
+    rrect(ax-22,ay-14,44,13,4,"#150E26",accent,1.2);
+    px(ax-19,ay-12,11,4,"#C084FC");
+    px(ax-6,ay-12,12,4,"#34D399");
+    px(ax+8,ay-12,11,4,"#38BDF8");
+    rrect(ax+18,ay+1,7,11,2,"#090612","rgba(192,132,252,0.5)",0.9);
+    px(ax+20,ay+3,3,2,liveOn===false?"#6B7280":"#34D399");
+  }else if(roleId==="radar"){
+    // Puesto coordinador: doble monitor + núcleo de cuotas
+    rrect(ax-21,ay-14,42,13,4,"#150E26",accent,1.2);
+    px(ax-16,ay-11,14,4,accent);
+    px(ax+2,ay-11,14,4,"#38BDF8");
+  }else if(roleId==="tecnico"){
+    // Puesto QA / Térmico: osciloscopio + escudo
+    rrect(ax-21,ay-14,42,13,4,"#150E26",accent,1.2);
+    px(ax-16,ay-11,16,5,"rgba(251,113,133,0.22)");
+    px(ax-14,ay-9,5,2,"#34D399");px(ax-7,ay-10,5,2,"#FBBF24");
+    rrect(ax+6,ay-11,10,5,2,"rgba(52,211,153,0.25)","#34D399",0.8);
+  }else if(roleId==="osint"){
+    // Vigilancia OSINT: triple radar + antena Linux Mint
+    rrect(ax-22,ay-14,44,13,4,"#150E26","#38BDF8",1.2);
+    cx.save();cx.strokeStyle="#38BDF8";cx.lineWidth=1;
+    cx.beginPath();cx.arc(ax-11,ay-8,3.6,0,Math.PI*2);cx.stroke();
+    cx.restore();
+    px(ax-3,ay-11,10,4,"#34D399");
+    px(ax+9,ay-11,9,4,"#E879F9");
+    px(ax-22,ay-17,2,4,"#38BDF8");
   }else if(roleId==="disenador"){
-    rrect(ax-14,ay-11,28,7,2,"rgba(232,121,249,0.22)","#E879F9",0.8);
+    // Taller ON RAD4R: mesa de corte DTF 58cm + silueta prenda + preview historia
+    rrect(ax-24,ay-14,48,14,4,"#1B102E","#E879F9",1.2);
+    rrect(ax-20,ay-11,18,8,2,"rgba(232,121,249,0.22)","#E879F9",0.8);
+    // Silueta mini prenda
+    px(ax-15,ay-9,8,5,"#F5F3FF");
+    // Preview historia 1080x1920 + tintas CMYK
+    rrect(ax+2,ay-12,7,10,1.5,"#090612","#38BDF8",0.8);
+    px(ax+13,ay-11,3,3,"#E879F9");px(ax+17,ay-11,3,3,"#38BDF8");px(ax+13,ay-7,3,3,"#FBBF24");
+  }else if(roleId==="curador"){
+    // Estantería de catálogo y bóveda
+    rrect(ax-21,ay-14,42,13,4,"#150E26",accent,1.2);
+    rrect(ax-17,ay-11,10,7,2,"rgba(192,132,252,0.22)",accent,0.8);
+    rrect(ax-5,ay-11,10,7,2,"rgba(232,121,249,0.22)","#E879F9",0.8);
+    rrect(ax+7,ay-11,10,7,2,"rgba(52,211,153,0.2)","#34D399",0.8);
+  }else if(roleId==="almacen"){
+    // Bodega Drive: racks de carpetas y LEDs de sincronía
+    rrect(ax-22,ay-14,44,13,4,"#150E26","#FBBF24",1.2);
+    rrect(ax-18,ay-11,11,7,2,"#090612","#FBBF24",0.8);
+    rrect(ax-5,ay-11,11,7,2,"#090612","#34D399",0.8);
+    rrect(ax+8,ay-11,11,7,2,"#090612","#C084FC",0.8);
   }else{
-    px(ax-10,ay-11,20,3,accent);
+    // Nube & Apps: nodos cloud
+    rrect(ax-21,ay-14,42,13,4,"#150E26",accent,1.2);
+    px(ax-15,ay-11,9,4,"#2DD4BF");px(ax-4,ay-11,9,4,"#C084FC");px(ax+7,ay-11,9,4,"#34D399");
   }
+}
+function drawTycoonAvatar(ax,ay,roleId,accent,liveOn,t){
+  // Tapete cenital + sombra 3D bajo la estación
+  rrect(ax-25,ay-14,52,36,8,"rgba(3,1,8,0.55)",null);
+  rrect(ax-26,ay-16,52,34,8,"rgba(27,18,48,0.82)",liveOn===false?"rgba(156,163,175,0.2)":"rgba(192,132,252,0.26)",1);
+  // Bisel frontal 3D del escritorio
+  rrect(ax-22,ay-10,44,12,4,"#090612",null);
+  drawRoleProps(ax,ay,roleId,accent,liveOn,t);
   // Teclado / pad
-  px(ax-7,ay-5,14,2,"rgba(245,243,255,0.35)");
+  px(ax-7,ay-4,14,2,"rgba(245,243,255,0.38)");
   // Silla cenital
-  rrect(ax-9,ay+4,18,11,5,"#090612","rgba(192,132,252,0.35)",1);
+  rrect(ax-9,ay+4,18,11,5,"#090612","rgba(192,132,252,0.38)",1);
   // Mini-personaje cenital (hombros + cabeza + detalle de rol)
   const bob=(liveOn!==false&&hasAnim())?Math.sin(t/260+ax)*0.8:0;
   cx.save();
@@ -1682,7 +1788,6 @@ function drawTycoonAvatar(ax,ay,roleId,accent,liveOn,t){
   cx.beginPath();cx.roundRect(ax-10,ay+1+bob,20,9,4.5);cx.fill();
   cx.fillStyle="#F5F3FF";
   cx.beginPath();cx.arc(ax,ay+4+bob,5.2,0,Math.PI*2);cx.fill();
-  // Visor / corona / headset según rol
   if(roleId==="ceo_dir"){
     px(ax-4,ay-2+bob,8,2.5,"#FBBF24");
   }else if(roleId==="osint"){
@@ -1701,48 +1806,49 @@ function drawRoleDesk(officeId,r,rx,ry,rw,rh,accent,liveOn,t){
   const dimRt=activeRoute&&!inRt;
   cx.save();
   if(dimRt)cx.globalAlpha*=0.32;
-  const strokeCol=inRt?activeRoute.col:active?"#E879F9":"rgba(192,132,252,0.24)";
-  rrect(rx,ry,rw,rh,9,"rgba(9,6,18,0.82)",strokeCol,inRt?2:active?1.6:1);
+  const strokeCol=inRt?activeRoute.col:active?"#E879F9":"rgba(192,132,252,0.26)";
+  // Elevación 3D sutil del puesto (sombra + zócalo)
+  rrect(rx+2,ry+5,rw,rh,9,"rgba(3,1,8,0.55)",null);
+  rrect(rx,ry+3,rw,rh,9,"#070410",null);
+  rrect(rx,ry,rw,rh,9,"rgba(11,7,22,0.92)",strokeCol,inRt?2:active?1.6:1);
   cx.save();cx.beginPath();cx.roundRect(rx,ry,rw,rh,9);cx.clip();
   px(rx,ry,rw,3,inRt?activeRoute.col:active?"#E879F9":accent);
   cx.restore();
   const compactH=rh<72;
   if(compactH){
     // Estación compacta (ej. CEO, CIO, Tareas en cabecera)
-    drawTycoonAvatar(rx+30,ry+rh/2+1,r.id,accent,liveOn,t||0);
-    const tx=rx+62;
-    const maxC=Math.max(10,Math.floor((rw-72)/5.8));
-    txt(r.short.slice(0,maxC),tx,ry+19,inRt?activeRoute.col:active?"#E879F9":"#F5F3FF",10.5,"left");
-    txt(r.tag,tx,ry+32,accent,8,"left",true);
-    const t1=(r.tools[0]?r.tools[0].name:"").slice(0,maxC+4);
-    if(t1)txt("⚡ "+t1,tx,ry+46,"#C4B5FD",7.5,"left");
+    drawTycoonAvatar(rx+32,ry+rh/2+1,r.id,accent,liveOn,t||0);
+    const tx=rx+66;
+    const maxC=Math.max(10,Math.floor((rw-76)/5.8));
+    txt(r.short.slice(0,maxC),tx,ry+22,inRt?activeRoute.col:active?"#E879F9":"#F5F3FF",10.5,"left");
+    txt(r.tag,tx,ry+37,accent,8,"left",true);
   }else{
-    // Estación cenital completa con personaje arriba y datos abajo
-    const ax=rx+rw/2, ay=ry+26;
+    // Estación cenital completa con entorno arriba y etiqueta corta abajo
+    const ax=rx+rw/2, ay=ry+28;
     drawTycoonAvatar(ax,ay,r.id,accent,liveOn,t||0);
     const maxC=Math.max(10,Math.floor((rw-16)/5.6));
-    txt(r.short.slice(0,maxC),rx+rw/2,ry+54,inRt?activeRoute.col:active?"#E879F9":"#F5F3FF",9.8,"center");
-    txt(r.tag,rx+rw/2,ry+66,accent,7.8,"center",true);
+    txt(r.short.slice(0,maxC),rx+rw/2,ry+57,inRt?activeRoute.col:active?"#E879F9":"#F5F3FF",9.8,"center");
+    txt(r.tag,rx+rw/2,ry+70,accent,7.8,"center",true);
     if(r.id==="radar"&&rh>=175){
       const ql=getRadarLive(),gm=poolMeta(ql.google),cm=poolMeta(ql.claude);
       const bx=rx+8,bw=rw-16;
-      rrect(bx,ry+78,bw,28,6,"rgba(21,14,38,0.92)","rgba(192,132,252,0.2)",1);
-      txt("● "+ql.est.toUpperCase().slice(0,16),bx+6,ry+87,ql.col,7.8,"left",true);
-      txt(("MOD: "+ql.model).slice(0,22),bx+6,ry+98,ql.model==="—"?"#C4B5FD":"#F5F3FF",7,"left",true);
+      rrect(bx,ry+81,bw,28,6,"rgba(21,14,38,0.92)","rgba(192,132,252,0.22)",1);
+      txt("● "+ql.est.toUpperCase().slice(0,16),bx+6,ry+90,ql.col,7.8,"left",true);
+      txt(("MOD: "+ql.model).slice(0,22),bx+6,ry+101,ql.model==="—"?"#C4B5FD":"#F5F3FF",7,"left",true);
       const drawPool=(py,name,sub,meta)=>{
-        rrect(bx,py,bw,26,6,"rgba(21,14,38,0.92)","rgba(192,132,252,0.2)",1);
+        rrect(bx,py,bw,26,6,"rgba(21,14,38,0.92)","rgba(192,132,252,0.22)",1);
         px(bx+1,py+4,3,18,meta.col);
         txt(name,bx+8,py+9,"#F5F3FF",7.5,"left");
         txt(meta.short,bx+bw-6,py+9,meta.col,7.5,"right",true);
         txt(sub,bx+8,py+19,"#9CA3AF",6.6,"left");
       };
-      drawPool(ry+110,"GOOGLE","Gemini·Agy·Flash",gm);
-      drawPool(ry+140,"CLAUDE","Sonnet·Opus",cm);
-    }else{
-      const t1=(r.tools[0]?r.tools[0].name:"").slice(0,maxC+2);
-      const t2=(r.tools[1]?r.tools[1].name:"").slice(0,maxC+2);
-      if(t1)txt("• "+t1,rx+10,ry+rh-24,"#C4B5FD",7.5,"left");
-      if(t2)txt("• "+t2,rx+10,ry+rh-12,"#9CA3AF",7.3,"left");
+      drawPool(ry+113,"GOOGLE","Gemini·Agy·Flash",gm);
+      drawPool(ry+143,"CLAUDE","Sonnet·Opus",cm);
+    }else if(r.tools&&r.tools[0]){
+      const t1=r.tools[0].name.slice(0,maxC+2);
+      const pw=Math.min(rw-16,Math.max(54,t1.length*5.4+16));
+      rrect(rx+rw/2-pw/2,ry+rh-23,pw,16,8,"rgba(21,14,38,0.9)","rgba(192,132,252,0.22)",0.9);
+      txt(t1,rx+rw/2,ry+rh-15,"#C4B5FD",7.2,"center");
     }
   }
   cx.restore();
@@ -1806,7 +1912,9 @@ function drawOffice(n,t){
 function drawSshNode(n){
   const led=T&&T.ssh_tunel!=null?(T.ssh_tunel?"#34D399":"#FB7185"):"#9CA3AF";
   const x=n.x-n.w/2,y=n.y-n.h/2;
-  rrect(x,y,n.w,n.h,10,"rgba(21,14,38,0.96)",sel===n.id?"#E879F9":"rgba(192,132,252,0.3)",sel===n.id?2:1);
+  rrect(x+4,y+8,n.w,n.h,10,"rgba(3,1,8,0.62)",null);
+  rrect(x,y+5,n.w,n.h,10,"#090514","rgba(168,85,247,0.28)",1);
+  rrect(x,y,n.w,n.h,10,"rgba(21,14,38,0.96)",sel===n.id?"#E879F9":"rgba(192,132,252,0.34)",sel===n.id?2:1.1);
   cx.save();cx.fillStyle=led;cx.globalAlpha=0.25;cx.beginPath();cx.arc(x+n.w-12,y+13,6.5,0,Math.PI*2);cx.fill();
   cx.globalAlpha=1;cx.beginPath();cx.arc(x+n.w-12,y+13,3.5,0,Math.PI*2);cx.fill();cx.restore();
   txt(n.ic+" "+n.name,n.x-4,y+17,"#F5F3FF",10);
@@ -1891,10 +1999,11 @@ function drawPipes(t){
 let bgPat=null;
 function getBgPat(){
   if(bgPat)return bgPat;
-  const pg=document.createElement("canvas");pg.width=40;pg.height=40;
+  const pg=document.createElement("canvas");pg.width=48;pg.height=48;
   const pc=pg.getContext("2d");
-  pc.strokeStyle="rgba(168,85,247,0.07)";pc.lineWidth=1;
-  pc.beginPath();pc.moveTo(0,0);pc.lineTo(40,0);pc.moveTo(0,0);pc.lineTo(0,40);pc.stroke();
+  pc.strokeStyle="rgba(168,85,247,0.065)";pc.lineWidth=1;
+  pc.beginPath();pc.moveTo(0,0);pc.lineTo(48,0);pc.moveTo(0,0);pc.lineTo(0,48);pc.stroke();
+  pc.fillStyle="rgba(192,132,252,0.14)";pc.fillRect(0,0,2,2);
   bgPat=cx.createPattern(pg,"repeat");
   return bgPat;
 }
@@ -1902,16 +2011,24 @@ function drawBg(){
   cx.setTransform(1,0,0,1,0,0);
   cx.fillStyle="#090612";
   cx.fillRect(0,0,cv.width,cv.height);
+  const g=cx.createRadialGradient(cv.width*0.5,cv.height*0.42,40,cv.width*0.5,cv.height*0.5,Math.max(cv.width,cv.height)*0.72);
+  g.addColorStop(0,"rgba(168,85,247,0.10)");
+  g.addColorStop(0.55,"rgba(21,14,38,0.04)");
+  g.addColorStop(1,"rgba(5,2,10,0.45)");
+  cx.fillStyle=g;
+  cx.fillRect(0,0,cv.width,cv.height);
   cx.save();cx.setTransform(DPR*cam.z,0,0,DPR*cam.z,DPR*cam.x,DPR*cam.y);
   cx.fillStyle=getBgPat();
   cx.fillRect(-200,-200,WORLD.w+400,WORLD.h+400);
+  rrect(-14,-14,WORLD.w+28,WORLD.h+28,18,null,"rgba(168,85,247,0.14)",1.5);
 }
-function hasAnim(){return layerPart||!!activeRoute||hot()}
+function hasAnim(){return layerPart||!!activeRoute||hot()||camAnim}
 function frame(t){
   rafId=0;
   if(document.hidden)return;
+  stepCam();
   const anim=hasAnim();
-  if(!dirty&&(!anim||t-lastFrame<32)){
+  if(!dirty&&(!anim||(!camAnim&&t-lastFrame<32))){
     if(anim)rafId=requestAnimationFrame(frame);
     return;
   }
