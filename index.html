@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Centro de Mando Tycoon · RADAR v9.11</title>
+<title>Centro de Mando Tycoon · RADAR v9.12</title>
 <meta name="theme-color" content="#090612">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -336,7 +336,7 @@ button.act:hover{background:var(--grn);color:#090612}
       </span>
       <span class="title"><span class="t-full">CENTRO DE MANDO</span><span class="t-short">RADAR</span></span>
       <span class="g-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      <span class="ver-pill">v9.11</span>
+      <span class="ver-pill">v9.12</span>
     </div>
     <div class="card" id="beat"><span class="badge wait">Esperando latido…</span></div>
   </div>
@@ -891,6 +891,7 @@ const mdState={
   pan:"estudio",
   sub:"prog",
   time:"1_2h",
+  carga:"todas",
   budget:"0",
   loc:"casa",
   moment:"sem_dia",
@@ -917,6 +918,7 @@ const MD_EMOS=[
 ];
 
 const MD_PANS=[
+  {id:"rutina",ic:"🌅",lbl:"Rutina",sub:"Inicio / Vital / Cierre"},
   {id:"estudio",ic:"📚",lbl:"Estudio",sub:"U / Código / Docs"},
   {id:"trabajo_rad4r",ic:"👕",lbl:"ON RAD4R",sub:"DTF / Radar"},
   {id:"trabajo_domi",ic:"🏍️",lbl:"Trabajo / GN 125",sub:"Domis / Soporte / Apps"},
@@ -927,6 +929,11 @@ const MD_PANS=[
 ];
 
 const MD_SUBS={
+  rutina:[
+    {id:"arranque",lbl:"🌅 Arranque diario"},
+    {id:"vital",lbl:"🍽 Cuidado Vital / Almuerzo"},
+    {id:"cierre",lbl:"🌙 Cierre de día / Buenas noches"}
+  ],
   estudio:[
     {id:"prog",lbl:"💻 Java / NetBeans / Geany"},
     {id:"math",lbl:"📐 Cálculo / Física (StarNote+GeoGebra)"},
@@ -968,6 +975,7 @@ const MD_SUBS={
 
 const MD_CTX={
   time:[{id:"lt30",lbl:"<30m"},{id:"30_60",lbl:"30-60m"},{id:"1_2h",lbl:"1-2h"},{id:"gt2h",lbl:"+2h"}],
+  carga:[{id:"todas",lbl:"Todas"},{id:"baja",lbl:"Baja"},{id:"media",lbl:"Media"},{id:"alta",lbl:"Alta"}],
   budget:[
     {id:"0",lbl:"$0",sub:"Río Cali/Casa"},
     {id:"1",lbl:"$5k-$10k",sub:"Km18+pan/Billar"},
@@ -1047,7 +1055,16 @@ function computeVerdict(){
   const momLbl=(MD_CTX.moment.find(x=>x.id===moment)||{}).lbl||"";
   let v={isReg:false,b:`${pan.toUpperCase()} · ${momLbl}`,t:"",d:"",tools:[],steps:[],topF,mRot,bInfo,
     flow:["inicio","emocion","panorama","contexto","accion","cierre"]};
-  if(pan==="estudio"){
+  if(pan==="rutina"){
+    v.t=sub==="cierre"?"Cierre de Día / Buenas Noches":sub==="vital"?"Cuidado Vital: Hidratación y Almuerzo":"Rutina de Arranque Diario";
+    v.d="Sostiene la base biológica y operativa del CEO antes o después de los bloques fuertes.";
+    v.tools=["RADAR Tareas","Agua / Descanso","Higiene y Orden"];
+    v.steps=sub==="cierre"
+      ?["Acomoda cama, cepíllate y toma agua.","Lee 10–15 min sin pantallas y haz estiramiento suave.","Cierra el día y marca tus subtareas en RADAR Tareas."]
+      :sub==="vital"
+      ?["Haz pausa real para almorzar o hidratarte.","Despeja 10 min la mente antes de retomar bloque.","Marca el cuidado vital en RADAR Tareas."]
+      :["Tendida de cama, agua e higiene inicial.","Revisa tus 5 bloques en Destacadas.","Arranca con la primera prioridad del día."];
+  }else if(pan==="estudio"){
     if(sub==="prog"){
       v.t="Bloque de Código: Arquitectura y Pruebas Locales";
       v.d="Resuelve la lógica por módulos antes de tocar interfaz.";
@@ -1129,6 +1146,8 @@ function tycoonRouteForCurrent(){
       return {label:"CEO ➔ CIO ➔ Bodega Drive (Regulación / Bitácora)",chain:["👑 CEO","🧭 CIO","🗄 Drive"],nodes:["ceo","cio","drive"],roles:["ceo_dir","cio_arq","almacen"],pipes:["ceo-cio","cio-drive"],col:"#ffb300"};
     return {label:"CEO ➔ Telegram (Regulación Física / Musical)",chain:["👑 CEO","✈ Telegram"],nodes:["ceo","telegram"],roles:["ceo_dir","tg_hub"],pipes:["ceo-tg"],col:"#ff4d4d"};
   }
+  if(pan==="rutina")
+    return {label:"CEO ➔ Tareas ➔ Rutina Diaria",chain:["👑 CEO","✅ Tareas","🌅 Rutina"],nodes:["ceo","tareas"],roles:["ceo_dir","tareas_hub"],pipes:["ceo-tareas"],col:"#34d399"};
   if(pan==="estudio"){
     if(sub==="prog"||sub==="investigacion")
       return {label:"CEO ➔ CIO ➔ Dir. Ingeniería / Estudio",chain:["👑 CEO","🧭 CIO","💻 Dir. Ingeniería"],nodes:["ceo","cio","windows"],roles:["ceo_dir","cio_arq","dev"],pipes:["ceo-cio","cio-radar"],col:"#4fc3ff"};
@@ -1172,7 +1191,8 @@ function runNoSeQueHacer(rawTxt){
   else if(raw.includes("15k")||raw.includes("15000")||raw.includes("salchipapa"))mdState.budget="2";
   else if(raw.includes("cine")||raw.includes("flexible")||raw.includes("roce"))mdState.budget="3";
 
-  if(raw.includes("rad4r")||raw.includes("camisa")||raw.includes("dtf")||raw.includes("diseñ")){mdState.pan="trabajo_rad4r";mdState.sub="diseno";}
+  if(raw.includes("rutina")||raw.includes("vital")||raw.includes("almuerz")||raw.includes("cierre")||raw.includes("buenas noches")||raw.includes("dormir")||raw.includes("arranque")){mdState.pan="rutina";mdState.sub=raw.includes("cierre")||raw.includes("dormir")||raw.includes("buenas noches")?"cierre":raw.includes("vital")||raw.includes("almuerz")?"vital":"arranque";}
+  else if(raw.includes("rad4r")||raw.includes("camisa")||raw.includes("dtf")||raw.includes("diseñ")){mdState.pan="trabajo_rad4r";mdState.sub="diseno";}
   else if(raw.includes("domi")||raw.includes("encomienda")){mdState.pan="trabajo_domi";mdState.sub="domicilios";}
   else if(raw.includes("soporte")||raw.includes("pc")){mdState.pan="trabajo_domi";mdState.sub="soporte";}
   else if(raw.includes("vibe")||raw.includes("app")||raw.includes("web")){mdState.pan="trabajo_domi";mdState.sub="vibe_coding";}
@@ -1194,12 +1214,12 @@ function renderMarcoNeuron(v,rt){
   const emoIdx=Math.max(0,MD_EMOS.findIndex(x=>x.id===mdState.emo));
   const panIdx=Math.max(0,MD_PANS.findIndex(x=>x.id===mdState.pan));
   const eY=i=>18+i*21.5;
-  const pY=i=>14+i*19.3;
+  const pY=i=>13+i*17.2;
   const cY=[24,56,88,120];
   const xE=56,xP=228,xC=408,xD=582,dY=72;
   const bez=(x1,y1,x2,y2)=>{const mx=(x1+x2)/2;return `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;};
 
-  const panShort={estudio:"Estudio",trabajo_rad4r:"ON RAD4R",trabajo_domi:"Trabajo",musica:"Música",amigos:"Amigos",deporte:"Deporte",libre:"Libre"};
+  const panShort={rutina:"Rutina",estudio:"Estudio",trabajo_rad4r:"ON RAD4R",trabajo_domi:"Trabajo",musica:"Música",amigos:"Amigos",deporte:"Deporte",libre:"Libre"};
   const ctxVals=[
     {k:"⏱",v:(MD_CTX.time.find(x=>x.id===mdState.time)||{}).lbl||""},
     {k:"💵",v:(MD_CTX.budget.find(x=>x.id===mdState.budget)||{}).lbl||""},
@@ -1325,7 +1345,7 @@ function renderMarco(){
   }
 
   // Paso 2: Panorama + Sub-enfoque
-  h+=`<div class="marco-step"><div class="marco-lbl"><span><b>PASO 2</b> · ¿Qué hay en tu panorama?</span><span>7 Áreas</span></div><div class="marco-grid cols4">`;
+  h+=`<div class="marco-step"><div class="marco-lbl"><span><b>PASO 2</b> · ¿Qué hay en tu panorama?</span><span>8 Áreas</span></div><div class="marco-grid cols4">`;
   MD_PANS.forEach(p=>{
     h+=`<button type="button" class="m-opt ${mdState.pan===p.id?"sel-cy":""}" data-pan="${p.id}"><span class="m-ic">${p.ic}</span><span>${p.lbl}</span><span class="m-sub">${p.sub}</span></button>`;
   });
@@ -1338,20 +1358,21 @@ function renderMarco(){
   // Paso 3: Contexto Cali
   h+=`<div class="marco-step"><div class="marco-lbl"><span><b>PASO 3</b> · Contexto Cali</span><span>${v.bInfo.badge}</span></div><div class="m-ctx-grid">
     <div class="m-ctx-box"><div class="m-ctx-t">⏱️ Tiempo</div><div class="m-pills">${MD_CTX.time.map(x=>`<button type="button" class="m-pill ${mdState.time===x.id?"on":""}" data-ct="time" data-cv="${x.id}">${x.lbl}</button>`).join("")}</div></div>
+    <div class="m-ctx-box"><div class="m-ctx-t">⚡ Carga cognitiva</div><div class="m-pills">${MD_CTX.carga.map(x=>`<button type="button" class="m-pill ${mdState.carga===x.id?"on":""}" data-ct="carga" data-cv="${x.id}">${x.lbl}</button>`).join("")}</div></div>
     <div class="m-ctx-box"><div class="m-ctx-t">💵 Presupuesto Cali</div><div class="m-pills">${MD_CTX.budget.map(x=>`<button type="button" class="m-pill ${mdState.budget===x.id?"on":""}" data-ct="budget" data-cv="${x.id}" title="${x.sub}">${x.lbl}</button>`).join("")}</div></div>
     <div class="m-ctx-box"><div class="m-ctx-t">📍 Ubicación</div><div class="m-pills">${MD_CTX.loc.map(x=>`<button type="button" class="m-pill ${mdState.loc===x.id?"on":""}" data-ct="loc" data-cv="${x.id}" title="${x.sub}">${x.lbl}</button>`).join("")}</div></div>
     <div class="m-ctx-box"><div class="m-ctx-t">🌤️ Momento</div><div class="m-pills">${MD_CTX.moment.map(x=>`<button type="button" class="m-pill ${mdState.moment===x.id?"on":""}" data-ct="moment" data-cv="${x.id}">${x.lbl}</button>`).join("")}</div></div>
   </div></div>`;
 
   // Veredicto Ejecutivo
-  const panAreaMap={estudio:"Estudio",trabajo_rad4r:"ON RAD4R",trabajo_domi:"Trabajo / GN 125",musica:"Música",amigos:"Amigos",deporte:"Deporte",libre:"Tiempo Libre"};
+  const panAreaMap={rutina:"Rutina",estudio:"Estudio",trabajo_rad4r:"ON RAD4R",trabajo_domi:"Trabajo / GN 125",musica:"Música",amigos:"Amigos",deporte:"Deporte",libre:"Tiempo Libre"};
   const emoCapMap={estable:"Estable",ansioso:"Ansioso",triste:"Triste",enojado:"Enojado",bloqueado:"Bloqueado",cansado:"Cansado"};
   const timeCapMap={lt30:"30", "30_60":"60", "1_2h":"120", gt2h:""};
   const targetArea=panAreaMap[mdState.pan]||"Todas";
   const allSnapItems=Array.isArray(TASKS_SNAP.items)?TASKS_SNAP.items:[];
-  const areaMatches=allSnapItems.filter(it=>it.area_marco===targetArea);
+  const areaMatches=allSnapItems.filter(it=>it.area_marco===targetArea&&(mdState.carga==="todas"||it.carga_cognitiva===mdState.carga));
   const compatTasks=(areaMatches.length?areaMatches:allSnapItems).slice(0,3);
-  const tasksUrl=`https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/?area=${encodeURIComponent(targetArea)}&estado=${encodeURIComponent(emoCapMap[mdState.emo]||"Todos")}&tiempo=${encodeURIComponent(timeCapMap[mdState.time]||"")}`;
+  const tasksUrl=`https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/?area=${encodeURIComponent(targetArea)}&estado=${encodeURIComponent(emoCapMap[mdState.emo]||"Todos")}&tiempo=${encodeURIComponent(timeCapMap[mdState.time]||"")}&carga=${encodeURIComponent(mdState.carga==="todas"?"Todas":mdState.carga)}`;
 
   h+=`<div class="m-verdict">
     <span class="m-verdict-b">${esc(v.b)}</span>
@@ -1392,7 +1413,7 @@ function renderMarco(){
 
   // Botonera Tycoon + RADAR Tareas + Cuadernos
   h+=`<div class="marco-foot">
-    <button type="button" class="btn-trace" id="btnTrace" style="display:inline-flex;align-items:center;justify-content:center;gap:6px">${SVG_IC.play}<span>Trazar Ruta (${rt.chain.join(" → ")})</span></button>
+    <button type="button" class="btn-trace" id="btnExecMarco" style="display:inline-flex;align-items:center;justify-content:center;gap:6px">${SVG_IC.play}<span>▶ Ejecutar · ${rt.chain.join(" → ")}</span></button>
     <a class="btn-ext" href="${tasksUrl}" target="_blank" rel="noopener">${SVG_IC.ext}<span>Abrir en Tareas</span></a>
   </div>
   <div class="m-nbs"><span style="font-size:10px;color:var(--dim)">Cuadernos:</span>${MD_NOTEBOOKS.map(n=>`<a class="m-nb" href="${n.url}" target="_blank" rel="noopener">${n.lbl}</a>`).join("")}</div>`;
@@ -1430,21 +1451,9 @@ function renderMarco(){
     localStorage.setItem("md_music_idx",String(mdState.musicIdx));
     renderMarco();
   };
-  $("btnTrace").onclick=()=>{
-    setRoute(rt);
-    openMarco(false);
-    toggleDock(false);
-    const destNode=rt.nodes&&rt.nodes.length?rt.nodes[rt.nodes.length-1]:null;
-    const destRole=rt.roles&&rt.roles.length?rt.roles[rt.roles.length-1]:null;
-    if(destNode&&NB[destNode]){
-      sel=destNode;
-      if(destRole)selRole=destRole;
-      fitToScreen();
-      renderInsp();
-      $("insp").classList.add("open");
-    }else{
-      fitToScreen();
-    }
+  $("btnExecMarco").onclick=()=>{
+    executeTaskRoute(targetArea, v.t);
+    toast(`▶ Ejecutando: ${v.t}`);
   };
 }
 function openMarco(force){
@@ -1456,6 +1465,9 @@ function openMarco(force){
 function buildTaskRoute(area,title){
   const a=String(area||"General").toLowerCase();
   const tTag=title?` (${String(title).slice(0,26)})`:"";
+  if(/rutina|vital|cierre|arranque|buenas noches/.test(a)){
+    return {label:`CEO ➔ Tareas ➔ Rutina Diaria${tTag}`,chain:["👑 CEO","✅ Tareas","🌅 Rutina"],nodes:["ceo","tareas"],pipes:["ceo-tareas"],roles:["ceo_dir","tareas_hub"],col:"#34d399"};
+  }
   if(/rad4r|diseñ|ropa|dtf|taller/.test(a)){
     return {label:`CEO ➔ Tareas ➔ CIO ➔ Radar ➔ Diseñador ON RAD4R${tTag}`,chain:["👑 CEO","✅ Tareas","🧭 CIO","🛠 Radar","🎨 Diseñador"],nodes:["ceo","tareas","cio","windows","taller"],pipes:["ceo-tareas","cio-tareas","cio-radar","radar-taller"],roles:["ceo_dir","tareas_hub","cio_arq","radar","disenador"],col:"#ff4fd8"};
   }
