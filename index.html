@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Centro de Mando Tycoon · RADAR v9.10</title>
+<title>Centro de Mando Tycoon · RADAR v9.11</title>
 <meta name="theme-color" content="#090612">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -17,6 +17,7 @@
   --line:#2E1E54;--line-strong:rgba(192,132,252,.38);
   --txt:#F5F3FF;--dim:#C4B5FD;--muted:#9CA3AF;
   --amb:#FBBF24;--grn:#34D399;--red:#FB7185;--cy:#38BDF8;--mg:#E879F9;--pur:#A855F7;--vio:#C084FC;--teal:#2DD4BF;
+  --g-blue:#4285F4;--g-red:#EA4335;--g-yellow:#FBBC05;--g-green:#34A853;
   --r:12px;--r-sm:8px;
   --font-sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -29,30 +30,36 @@ canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab}
 .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none;z-index:6;flex-wrap:wrap}
 .hud-grp{display:flex;align-items:center;gap:6px;pointer-events:auto;flex-wrap:wrap}
 .card{background:rgba(21,14,38,.82);border:1px solid var(--line);border-radius:var(--r);padding:6px 12px;font-size:12px;pointer-events:auto;box-shadow:0 6px 18px rgba(0,0,0,.38)}
-.brand-pill{display:flex;align-items:center;gap:8px;padding:6px 12px}
-.brand-ico{width:22px;height:22px;border-radius:6px;background:rgba(168,85,247,.18);border:1px solid rgba(192,132,252,.42);color:var(--vio);display:grid;place-items:center;flex-shrink:0}
+.brand-pill{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px}
+.brand-ico{width:22px;height:22px;border-radius:999px;background:rgba(168,85,247,.18);border:1px solid rgba(192,132,252,.42);color:var(--vio);display:grid;place-items:center;flex-shrink:0}
+.g-dots{display:inline-flex;align-items:center;gap:3px;margin-left:2px}
+.g-dots i{display:block;width:5px;height:5px;border-radius:50%;opacity:.9}
+.g-dots i:nth-child(1){background:var(--g-blue)}
+.g-dots i:nth-child(2){background:var(--g-red)}
+.g-dots i:nth-child(3){background:var(--g-yellow)}
+.g-dots i:nth-child(4){background:var(--g-green)}
 .title{font-weight:700;letter-spacing:-.01em;color:var(--txt);font-size:12.5px}
-.ver-pill{font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--mg);background:rgba(232,121,249,.12);border:1px solid rgba(232,121,249,.35);padding:1px 6px;border-radius:999px}
-.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border:1px solid;border-radius:999px;font-weight:600;font-family:var(--font-mono);font-size:10.5px}
-.live{color:var(--grn);border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.1)}.stale{color:var(--amb);border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.1)}.wait{color:var(--dim);border-color:var(--line)}
+.ver-pill{font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--mg);background:rgba(232,121,249,.12);border:1px solid rgba(232,121,249,.35);padding:1px 7px;border-radius:999px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border:1px solid;border-radius:999px;font-weight:600;font-family:var(--font-mono);font-size:10.5px}
+.live{color:var(--grn);border-color:rgba(52,168,83,.48);background:rgba(52,168,83,.12)}.stale{color:var(--amb);border-color:rgba(251,188,5,.48);background:rgba(251,188,5,.12)}.wait{color:var(--dim);border-color:var(--line)}
 
-.flt-bar{display:flex;gap:3px;align-items:center;background:rgba(21,14,38,.82);border:1px solid var(--line);border-radius:var(--r);padding:4px;box-shadow:0 6px 18px rgba(0,0,0,.34)}
-.flt-btn{background:transparent;border:1px solid transparent;border-radius:8px;color:var(--dim);padding:5px 10px;font:inherit;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.flt-bar{display:flex;gap:3px;align-items:center;background:rgba(21,14,38,.86);border:1px solid var(--line);border-radius:999px;padding:4px 5px;box-shadow:0 6px 18px rgba(0,0,0,.34)}
+.flt-btn{background:transparent;border:1px solid transparent;border-radius:999px;color:var(--dim);padding:5px 11px;font:inherit;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
 .flt-btn:hover{color:var(--txt);background:var(--surface-hover)}
-.flt-btn.active{background:rgba(168,85,247,.2);border-color:rgba(192,132,252,.5);color:var(--vio)}
-.flt-btn[data-flt="tg"].active{background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.45);color:var(--cy)}
-.flt-btn[data-flt="drive"].active{background:rgba(232,121,249,.14);border-color:rgba(232,121,249,.45);color:var(--mg)}
-.flt-btn[data-flt="radar"].active{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.45);color:var(--grn)}
+.flt-btn.active{background:rgba(168,85,247,.22);border-color:rgba(192,132,252,.55);color:var(--vio)}
+.flt-btn[data-flt="tg"].active{background:rgba(66,133,244,.16);border-color:rgba(66,133,244,.52);color:#8AB4F8}
+.flt-btn[data-flt="drive"].active{background:rgba(251,188,5,.14);border-color:rgba(251,188,5,.48);color:var(--amb)}
+.flt-btn[data-flt="radar"].active{background:rgba(52,168,83,.16);border-color:rgba(52,168,83,.5);color:var(--grn)}
 .flt-btn[data-flt="apps"].active{background:rgba(168,85,247,.22);border-color:rgba(192,132,252,.55);color:var(--vio)}
 
-.btn-hud{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:rgba(21,14,38,.82);border:1px solid var(--line);border-radius:var(--r);color:var(--txt);padding:6px 11px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background .15s,border-color .15s,color .15s;box-shadow:0 6px 16px rgba(0,0,0,.32)}
+.btn-hud{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:rgba(21,14,38,.86);border:1px solid var(--line);border-radius:999px;color:var(--txt);padding:6px 13px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background .15s,border-color .15s,color .15s;box-shadow:0 4px 14px rgba(0,0,0,.28)}
 .btn-hud:hover{border-color:var(--pur);background:var(--surface-hover)}
 .btn-hud.active{border-color:var(--mg);background:rgba(232,121,249,.16);color:var(--mg)}
-.btn-marco{border-color:rgba(168,85,247,.5);background:rgba(168,85,247,.16);color:var(--vio)}
+.btn-marco{border-color:rgba(168,85,247,.58);background:rgba(168,85,247,.18);color:var(--vio)}
 .btn-marco:hover,.btn-marco.active{background:var(--pur);color:#090612;border-color:var(--pur)}
-.btn-tasks-hud{border-color:rgba(52,211,153,.38);color:var(--grn)}
-.btn-tasks-hud:hover{border-color:var(--grn);background:rgba(52,211,153,.14)}
-.tasks-hud-cnt{font-family:var(--font-mono);font-size:10.5px;background:rgba(52,211,153,.15);padding:1px 6px;border-radius:999px}
+.btn-tasks-hud{border-color:rgba(52,168,83,.45);color:var(--grn)}
+.btn-tasks-hud:hover{border-color:var(--g-green);background:rgba(52,168,83,.16)}
+.tasks-hud-cnt{font-family:var(--font-mono);font-size:10.5px;background:rgba(52,168,83,.18);padding:1px 6px;border-radius:999px}
 
 /* Popover de Capas y Leyenda */
 .cfg-wrap{position:relative}
@@ -164,12 +171,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab}
 .insp-lbl{font-size:9.5px;font-weight:700;color:var(--vio);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
 .insp-skill-txt{color:var(--txt);font-size:12px;line-height:1.45}
 .insp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.insp-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(9,6,18,.75);border:1px solid var(--line-strong);border-radius:9px;padding:6px 10px;color:var(--txt);text-decoration:none;cursor:pointer;font:inherit;font-size:11px;font-weight:600;transition:border-color .15s,background .15s,color .15s}
+.insp-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(9,6,18,.75);border:1px solid var(--line-strong);border-radius:999px;padding:6px 11px;color:var(--txt);text-decoration:none;cursor:pointer;font:inherit;font-size:11px;font-weight:600;transition:border-color .15s,background .15s,color .15s}
 .insp-chip:hover{border-color:var(--mg);background:rgba(232,121,249,.14);color:#fff}
-.insp-chip.live-on{border-color:rgba(52,211,153,.45);color:var(--grn)}
+.insp-chip.live-on{border-color:rgba(52,168,83,.48);color:var(--grn)}
 .insp-chip.live-off{border-color:var(--line);color:var(--muted)}
-.insp-chip.nb{border-color:rgba(192,132,252,.5);color:var(--vio);background:rgba(168,85,247,.12)}
-.insp-chip.repo{border-color:rgba(251,191,36,.42);color:var(--amb)}
+.insp-chip.nb{border-color:rgba(192,132,252,.52);color:var(--vio);background:rgba(168,85,247,.12)}
+.insp-chip.repo{border-color:rgba(251,188,5,.45);color:var(--amb)}
 .insp-chip-tag{font-family:var(--font-mono);font-size:9px;opacity:.8}
 .insp-flow-det{margin-top:10px;background:rgba(9,6,18,.55);border:1px solid var(--line);border-radius:9px;padding:6px 10px}
 .insp-flow-det summary{cursor:pointer;font-size:10.5px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;list-style:none}
@@ -328,7 +335,8 @@ button.act:hover{background:var(--grn);color:#090612}
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
       </span>
       <span class="title"><span class="t-full">CENTRO DE MANDO</span><span class="t-short">RADAR</span></span>
-      <span class="ver-pill">v9.10</span>
+      <span class="g-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="ver-pill">v9.11</span>
     </div>
     <div class="card" id="beat"><span class="badge wait">Esperando latido…</span></div>
   </div>

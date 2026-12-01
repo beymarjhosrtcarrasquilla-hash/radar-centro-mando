@@ -7,8 +7,8 @@
       "name": "RADAR Tareas & Proyectos",
       "tag": "GitHub Pages · Supabase",
       "status": "live",
-      "version": "6.0.0",
-      "desc": "Gestor ejecutivo v6.0 con Mini-Recuadro de Sugerencia, 5 mini-bloques jerárquicos, predicción de tiempo/margen, alertas rojas de plazo y Rutina con subtareas.",
+      "version": "6.1.0",
+      "desc": "Gestor ejecutivo v6.1 con edición directa de subtareas (título, estado, prioridad, estrella, orden y archivado), 5 mini-bloques jerárquicos, predicción de tiempo/margen y alertas rojas.",
       "url": "https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/",
       "repo": "https://github.com/beymarjhosrtcarrasquilla-hash/radar-tareas",
       "links": [
@@ -92,8 +92,8 @@
       "name": "Centro de Mando Tycoon (RADAR)",
       "tag": "GitHub Pages · ntfy.sh",
       "status": "live",
-      "version": "9.2.0",
-      "desc": "Vista cenital 3D atmosférica tipo videojuego Tycoon, estaciones de oficio con cámara fluida, fichas visuales Habilidad/Herramientas, Marco de Decisión y telemetría ntfy.",
+      "version": "9.11.0",
+      "desc": "Vista cenital 3D atmosférica v9.11 con identidad púrpura y armonía visual tipo Google (pills limpios y acentos semánticos), estaciones 3D, Marco de Decisión y telemetría ntfy.",
       "url": "https://beymarjhosrtcarrasquilla-hash.github.io/radar-centro-mando/",
       "repo": "https://github.com/beymarjhosrtcarrasquilla-hash/radar-centro-mando",
       "links": [
