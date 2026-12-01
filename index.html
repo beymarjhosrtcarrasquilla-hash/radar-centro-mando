@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Centro de Mando Tycoon · RADAR v7.1</title>
+<title>Centro de Mando Tycoon · RADAR v8.0</title>
 <meta name="theme-color" content="#090612">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -28,7 +28,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab}
 /* HUD Superior Minimalista */
 .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none;z-index:6;flex-wrap:wrap}
 .hud-grp{display:flex;align-items:center;gap:6px;pointer-events:auto;flex-wrap:wrap}
-.card{background:rgba(21,14,38,.92);border:1px solid var(--line);border-radius:var(--r);padding:6px 12px;font-size:12px;pointer-events:auto;box-shadow:0 6px 18px rgba(0,0,0,.42)}
+.card{background:rgba(21,14,38,.82);border:1px solid var(--line);border-radius:var(--r);padding:6px 12px;font-size:12px;pointer-events:auto;box-shadow:0 6px 18px rgba(0,0,0,.38)}
 .brand-pill{display:flex;align-items:center;gap:8px;padding:6px 12px}
 .brand-ico{width:22px;height:22px;border-radius:6px;background:rgba(168,85,247,.18);border:1px solid rgba(192,132,252,.42);color:var(--vio);display:grid;place-items:center;flex-shrink:0}
 .title{font-weight:700;letter-spacing:-.01em;color:var(--txt);font-size:12.5px}
@@ -36,7 +36,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab}
 .badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border:1px solid;border-radius:999px;font-weight:600;font-family:var(--font-mono);font-size:10.5px}
 .live{color:var(--grn);border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.1)}.stale{color:var(--amb);border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.1)}.wait{color:var(--dim);border-color:var(--line)}
 
-.flt-bar{display:flex;gap:3px;align-items:center;background:rgba(21,14,38,.92);border:1px solid var(--line);border-radius:var(--r);padding:4px;box-shadow:0 6px 18px rgba(0,0,0,.38)}
+.flt-bar{display:flex;gap:3px;align-items:center;background:rgba(21,14,38,.82);border:1px solid var(--line);border-radius:var(--r);padding:4px;box-shadow:0 6px 18px rgba(0,0,0,.34)}
 .flt-btn{background:transparent;border:1px solid transparent;border-radius:8px;color:var(--dim);padding:5px 10px;font:inherit;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
 .flt-btn:hover{color:var(--txt);background:var(--surface-hover)}
 .flt-btn.active{background:rgba(168,85,247,.2);border-color:rgba(192,132,252,.5);color:var(--vio)}
@@ -45,7 +45,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab}
 .flt-btn[data-flt="radar"].active{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.45);color:var(--grn)}
 .flt-btn[data-flt="apps"].active{background:rgba(168,85,247,.22);border-color:rgba(192,132,252,.55);color:var(--vio)}
 
-.btn-hud{display:inline-flex;align-items:center;gap:6px;background:rgba(21,14,38,.92);border:1px solid var(--line);border-radius:var(--r);color:var(--txt);padding:6px 11px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background .15s,border-color .15s,color .15s;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.btn-hud{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:rgba(21,14,38,.82);border:1px solid var(--line);border-radius:var(--r);color:var(--txt);padding:6px 11px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background .15s,border-color .15s,color .15s;box-shadow:0 6px 16px rgba(0,0,0,.32)}
 .btn-hud:hover{border-color:var(--pur);background:var(--surface-hover)}
 .btn-hud.active{border-color:var(--mg);background:rgba(232,121,249,.16);color:var(--mg)}
 .btn-marco{border-color:rgba(168,85,247,.5);background:rgba(168,85,247,.16);color:var(--vio)}
@@ -68,11 +68,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab}
 .cfg-btn:hover{border-color:var(--vio);color:var(--vio);background:var(--surface-hover)}
 
 /* Explorador de Sedes Inferior */
-#sedeExplorer{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;max-width:calc(100vw - 24px);background:rgba(21,14,38,.94);border:1px solid var(--line);border-radius:999px;padding:5px 8px;z-index:6;scrollbar-width:none;box-shadow:0 10px 28px rgba(0,0,0,.55)}
+#sedeExplorer{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;max-width:calc(100vw - 24px);background:rgba(21,14,38,.84);border:1px solid var(--line);border-radius:999px;padding:5px 8px;z-index:6;scrollbar-width:none;box-shadow:0 10px 28px rgba(0,0,0,.48)}
 #sedeExplorer::-webkit-scrollbar{display:none}
-.sede-btn{background:transparent;border:1px solid transparent;border-radius:999px;color:var(--dim);padding:5px 11px;font:inherit;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.sede-btn{display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid transparent;border-radius:999px;color:var(--dim);padding:6px 11px;font:inherit;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
 .sede-btn:hover{color:var(--txt);background:var(--surface-hover)}
 .sede-btn.active{color:var(--mg);border-color:rgba(232,121,249,.5);background:rgba(232,121,249,.14)}
+.ico{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 
 /* Widget Tareas en Inspector */
 .tasks-live-box{background:rgba(21,14,38,.94);border:1px solid rgba(192,132,252,.35);border-radius:10px;padding:10px 11px;margin:8px 0}
@@ -85,11 +86,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab}
 .tl-mini-item{display:flex;justify-content:space-between;align-items:center;gap:6px;background:rgba(9,6,18,.7);border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:10.5px}
 .tl-mini-t{color:var(--txt);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
 .tl-mini-m{font-family:var(--font-mono);font-size:9.5px;color:var(--cy);flex-shrink:0}
-.tl-exec-btn{background:rgba(168,85,247,.18);border:1px solid rgba(192,132,252,.45);border-radius:6px;color:var(--vio);font:600 9.5px/1 var(--font-ui);padding:4px 7px;cursor:pointer;flex-shrink:0;transition:background .15s}
+.tl-exec-btn{display:inline-flex;align-items:center;gap:4px;background:rgba(168,85,247,.18);border:1px solid rgba(192,132,252,.45);border-radius:6px;color:var(--vio);font:600 9.5px/1 var(--font-sans);padding:5px 8px;cursor:pointer;flex-shrink:0;transition:background .15s}
 .tl-exec-btn:hover{background:rgba(232,121,249,.28);border-color:var(--mg);color:#fff}
 
 /* Inspector & Dock Lateral */
-#insp{position:fixed;right:0;top:0;bottom:0;width:min(420px,100%);background:var(--panel);border-left:1px solid var(--line-strong);padding:16px;overflow:auto;transform:translateX(100%);transition:transform .2s cubic-bezier(.16,1,.3,1);font-size:12px;z-index:8;touch-action:pan-y;-webkit-overflow-scrolling:touch;box-shadow:-12px 0 32px rgba(0,0,0,.55)}
+#insp{position:fixed;right:0;top:0;bottom:0;width:min(420px,100%);background:rgba(13,8,26,.88);border-left:1px solid var(--line-strong);padding:16px;overflow:auto;transform:translateX(100%);transition:transform .2s cubic-bezier(.16,1,.3,1);font-size:12px;z-index:8;touch-action:pan-y;-webkit-overflow-scrolling:touch;box-shadow:-12px 0 32px rgba(0,0,0,.5)}
 #insp.open{transform:none}
 #insp h2{margin:0 28px 4px 0;font-size:15px;font-weight:700;color:var(--txt)}
 #insp h3{margin:14px 0 7px;font-size:10.5px;font-weight:700;color:var(--vio);text-transform:uppercase;letter-spacing:.06em}
@@ -146,7 +147,7 @@ button.act:hover{background:var(--grn);color:#090612}
 #toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:rgba(21,14,38,.96);border:1px solid var(--grn);border-radius:999px;padding:7px 14px;display:none;z-index:25;font-size:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.55)}
 #install{display:none;color:var(--mg);border-color:rgba(232,121,249,.45)}
 
-#dock{position:fixed;left:0;top:0;bottom:0;width:min(390px,100%);background:var(--panel);border-right:1px solid var(--line-strong);padding:16px;overflow:auto;transform:translateX(-100%);transition:transform .2s cubic-bezier(.16,1,.3,1);font-size:12px;z-index:10;touch-action:pan-y;-webkit-overflow-scrolling:touch;box-shadow:12px 0 32px rgba(0,0,0,.55)}
+#dock{position:fixed;left:0;top:0;bottom:0;width:min(390px,100%);background:rgba(13,8,26,.88);border-right:1px solid var(--line-strong);padding:16px;overflow:auto;transform:translateX(-100%);transition:transform .2s cubic-bezier(.16,1,.3,1);font-size:12px;z-index:10;touch-action:pan-y;-webkit-overflow-scrolling:touch;box-shadow:12px 0 32px rgba(0,0,0,.5)}
 #dock.open{transform:none}
 #dock h2{margin:0 28px 2px 0;font-size:15px;font-weight:700;color:var(--vio)}
 .dock-sub{color:var(--dim);font-size:11px;margin-bottom:10px}
@@ -161,8 +162,8 @@ button.act:hover{background:var(--grn);color:#090612}
 .dock-item.copy .dock-act{border-color:rgba(52,211,153,.4);color:var(--grn)}
 .quick-bar{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 4px}
 
-/* Modal Marco de Decisión v6.0 */
-#marcoModal{position:fixed;inset:0;background:rgba(9,6,18,.82);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
+/* Modal Marco de Decisión v8.0 */
+#marcoModal{position:fixed;inset:0;background:rgba(9,6,18,.88);display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
 #marcoModal.open{display:flex}
 .marco-card{width:min(720px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid rgba(168,85,247,.5);border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,.7);padding:16px 18px;position:relative}
 .marco-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px;gap:8px}
@@ -236,9 +237,16 @@ button.act:hover{background:var(--grn);color:#090612}
   .t-short{display:inline}
   .flt-bar{width:100%;order:3;overflow-x:auto;scrollbar-width:none}
   .flt-bar::-webkit-scrollbar{display:none}
-  .btn-hud,.card{padding:5px 9px;font-size:11px}
-  #sedeExplorer{bottom:8px;padding:4px 6px;max-width:calc(100vw - 12px)}
-  .sede-btn{padding:4px 8px;font-size:10.5px}
+  .btn-hud,.card{padding:6px 10px;font-size:11px;min-height:34px}
+}
+@media(max-width:768px){
+  .card,.flt-bar,.btn-hud{background:#150E26;border-color:#A855F7}
+  #sedeExplorer{bottom:8px;padding:5px 7px;max-width:calc(100vw - 12px);background:#150E26;border-color:#A855F7}
+  .sede-btn{padding:7px 10px;font-size:11px;min-height:34px}
+  .flt-btn{padding:6px 10px;min-height:32px}
+  #insp,#dock{background:#090612;border-color:#A855F7}
+  .marco-card{background:#090612;border-color:#A855F7}
+  .role-tab,.app-btn,.dock-item,.tool-item{min-height:36px}
 }
 </style>
 </head>
@@ -251,7 +259,7 @@ button.act:hover{background:var(--grn);color:#090612}
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
       </span>
       <span class="title"><span class="t-full">CENTRO DE MANDO</span><span class="t-short">RADAR</span></span>
-      <span class="ver-pill">v7.1</span>
+      <span class="ver-pill">v8.0</span>
     </div>
     <div class="card" id="beat"><span class="badge wait">Esperando latido…</span></div>
   </div>
@@ -279,7 +287,9 @@ button.act:hover{background:var(--grn);color:#090612}
       <span>Dock</span>
     </button>
     <div class="cfg-wrap">
-      <button class="btn-hud" id="btnCfg" type="button" title="Capas, Leyenda y Vista">⚙</button>
+      <button class="btn-hud" id="btnCfg" type="button" title="Capas, Leyenda y Vista" aria-label="Configuración">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      </button>
       <div id="cfgPop">
         <div class="cfg-sec">Capas del mapa</div>
         <label><input type="checkbox" id="lyInfra" checked> Infraestructura (SSH · QA · Telemetría)</label>
@@ -293,32 +303,35 @@ button.act:hover{background:var(--grn);color:#090612}
           <div class="leg-item"><span class="leg-dot" style="background:var(--teal)"></span>Nube / Apps</div>
           <div class="leg-item"><span class="leg-dot" style="background:var(--red)"></span>Alertas</div>
         </div>
-        <button class="cfg-btn" id="reset" type="button">⌖ Centrar mapa</button>
-        <button class="cfg-btn" id="install" type="button">⬇ Instalar PWA</button>
+        <button class="cfg-btn" id="reset" type="button">Centrar mapa</button>
+        <button class="cfg-btn" id="install" type="button">Instalar PWA</button>
       </div>
     </div>
   </div>
 </div>
 
 <aside id="dock" aria-label="Dock de Lanzamiento Rápido">
-  <button class="x" id="dx" type="button">✕</button>
-  <h2>⚡ Dock de Lanzamiento</h2>
-  <div class="dock-sub">Acceso 1 clic · Apps, Plataformas &amp; Rutas locales</div>
+  <button class="x" id="dx" type="button" aria-label="Cerrar Dock">×</button>
+  <h2 style="display:flex;align-items:center;gap:7px">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+    <span>Dock Rápido</span>
+  </h2>
+  <div class="dock-sub">Acceso 1 clic · Apps, Plataformas y Rutas</div>
   <div id="dbody"></div>
 </aside>
 
 <nav id="sedeExplorer" aria-label="Explorador de Sedes y Roles">
-  <button class="sede-btn" type="button" data-sede="ceo">👑 CEO</button>
-  <button class="sede-btn" type="button" data-sede="cio">🧭 CIO</button>
-  <button class="sede-btn" type="button" data-sede="tareas">✅ Tareas</button>
-  <button class="sede-btn" type="button" data-sede="telegram">✈ Telegram</button>
-  <button class="sede-btn" type="button" data-sede="windows">🖥 Windows/Radar</button>
-  <button class="sede-btn" type="button" data-sede="linux">🐧 Linux OSINT</button>
-  <button class="sede-btn" type="button" data-sede="taller">🧵 Taller</button>
-  <button class="sede-btn" type="button" data-sede="drive">🗄 Drive</button>
-  <button class="sede-btn" type="button" data-sede="nube">☁ Nube &amp; Apps</button>
+  <button class="sede-btn" type="button" data-sede="ceo"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20L19 7l-5 5-2-7-2 7-5-5-3 11z"></path></svg><span>CEO</span></button>
+  <button class="sede-btn" type="button" data-sede="cio"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg><span>CIO</span></button>
+  <button class="sede-btn" type="button" data-sede="tareas"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg><span>Tareas</span></button>
+  <button class="sede-btn" type="button" data-sede="telegram"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg><span>Telegram</span></button>
+  <button class="sede-btn" type="button" data-sede="windows"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg><span>Windows</span></button>
+  <button class="sede-btn" type="button" data-sede="linux"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg><span>Linux</span></button>
+  <button class="sede-btn" type="button" data-sede="taller"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg><span>Taller</span></button>
+  <button class="sede-btn" type="button" data-sede="drive"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg><span>Drive</span></button>
+  <button class="sede-btn" type="button" data-sede="nube"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg><span>Nube</span></button>
 </nav>
-<aside id="insp"><button class="x" id="ix">✕</button><div id="ibody"></div></aside>
+<aside id="insp"><button class="x" id="ix" type="button" aria-label="Cerrar Inspector">×</button><div id="ibody"></div></aside>
 <div id="marcoModal" role="dialog" aria-modal="true" aria-label="Marco de Decisión CEO">
   <div class="marco-card">
     <div class="marco-head">
@@ -326,12 +339,12 @@ button.act:hover{background:var(--grn);color:#090612}
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
         MARCO DE DECISIÓN · CEO
       </span>
-      <button class="marco-x" id="mx" type="button">✕</button>
+      <button class="marco-x" id="mx" type="button" aria-label="Cerrar Marco">×</button>
     </div>
     <div id="mbody"></div>
   </div>
 </div>
-<div id="routePill"><span id="routeTxt"></span><button type="button" id="clearRoute">✕ Limpiar</button></div>
+<div id="routePill"><span id="routeTxt"></span><button type="button" id="clearRoute">Limpiar</button></div>
 <div id="toast"></div>
 <script>
 "use strict";
@@ -400,13 +413,8 @@ const OFFICE_ROLES={
    title:"TAREAS & PROYECTOS (RADAR Tareas)",
    desc:"Centro operativo de tareas diarias, subtareas anidadas (0-100%) y rutas de ejecución hacia cada rol del ecosistema. Sincronizado con Supabase y estado_tareas.json.",
    tools:[
-    {name:"Abrir App RADAR Tareas",desc:"Gestor PWA conectado a Supabase",tag:"abrir",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/"},
-    {name:"🧭 Marco de Decisión",desc:"Elegir qué hacer según tiempo, energía y área",tag:"abrir",action:"marco"},
+    {name:"Marco de Decisión",desc:"Elegir qué hacer según tiempo, energía y área",tag:"abrir",action:"marco"},
     {name:"estado_tareas.json",desc:"Snapshot en Drive leído por Gemini CIO / Secretario",tag:"Drive",copy:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\02_Resultados\\estado_tareas.json"}
-   ],
-   links:[
-    {label:"🌐 Abrir RADAR Tareas",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/"},
-    {label:"📦 Repo",url:"https://github.com/beymarjhosrtcarrasquilla-hash/radar-tareas",repo:1}
    ]
   }
  ],
@@ -583,11 +591,6 @@ const OFFICE_ROLES={
     {name:"Cloudflare Pages",desc:"fran-barbe.pages.dev (citas → Telegram)",tag:"abrir",url:"https://fran-barbe.pages.dev"},
     {name:"GitHub Pages",desc:"onrad4r-estudio-catalogo · radar-centro-mando",tag:"abrir",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-centro-mando/"},
     {name:"ntfy.sh",desc:"Bus de telemetría SSE / polling en tiempo real",live:"ntfy"}
-   ],
-   links:[
-    {label:"💈 Cliente FB",url:"https://fran-barbe.pages.dev"},
-    {label:"💈 Barbero FB",url:"https://fran-barbe.pages.dev/barbero"},
-    {label:"📦 Repo FB",url:"https://github.com/beymarjhosrtcarrasquilla-hash/barberia-turnos",repo:1}
    ]
   }
  ]
@@ -675,6 +678,15 @@ let APPS_REG=[
 ];
 let TASKS_SNAP={ultima_sync:"—",pendientes_hoy:"—",destacadas:"—",proyectos_activos:"—",vencidas_deadline:"—",items:[]};
 
+const SVG_IC={
+  ext:'<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>',
+  copy:'<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
+  play:'<svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>',
+  refresh:'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>',
+  gear:'<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>',
+  spark:'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>'
+};
+
 function applyAppsRegistry(reg){
   if(reg&&Array.isArray(reg.apps)&&reg.apps.length)APPS_REG=reg.apps;
   if(reg&&reg.tasks_snapshot){
@@ -686,8 +698,8 @@ function applyAppsRegistry(reg){
   if(dockAppsCat){
     dockAppsCat.items=[];
     APPS_REG.filter(a=>a.dock!==false).forEach(a=>{
-      dockAppsCat.items.push({label:`🚀 ${a.name}`,meta:a.tag,url:a.url});
-      if(a.repo)dockAppsCat.items.push({label:`📦 ${a.name} — Repo`,meta:a.repo.replace("https://github.com/beymarjhosrtcarrasquilla-hash/",""),url:a.repo});
+      dockAppsCat.items.push({label:a.name,meta:a.tag,url:a.url});
+      if(a.repo)dockAppsCat.items.push({label:`${a.name} — Repo`,meta:a.repo.replace("https://github.com/beymarjhosrtcarrasquilla-hash/",""),url:a.repo});
     });
   }
   const devRole=OFFICE_ROLES.windows&&OFFICE_ROLES.windows.find(r=>r.id==="dev");
@@ -699,38 +711,37 @@ function applyAppsRegistry(reg){
   markDirty();
 }
 
-/* ---------- Dock de Lanzamiento Rápido v4.0 ---------- */
+/* ---------- Dock de Lanzamiento Rápido v8.0 ---------- */
 const DOCK_CATS=[
- {title:"Agentes & Chats",items:[
-  {label:"✅ RADAR Tareas & Proyectos",meta:"radar-tareas (Supabase + PWA)",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/"},
-  {label:"✈ Telegram Radar (@Rad4r2076_bot)",meta:"Chat directo con el agente",url:"https://t.me/Rad4r2076_bot"},
-  {label:"✨ Gemini Web",meta:"gemini.google.com/app",url:"https://gemini.google.com/app"},
-  {label:"🧪 Google AI Studio",meta:"aistudio.google.com",url:"https://aistudio.google.com/"}
+ {title:"Agentes y Chats",items:[
+  {label:"Telegram Radar (@Rad4r2076_bot)",meta:"Chat directo con el agente",url:"https://t.me/Rad4r2076_bot"},
+  {label:"Gemini Web",meta:"gemini.google.com/app",url:"https://gemini.google.com/app"},
+  {label:"Google AI Studio",meta:"aistudio.google.com",url:"https://aistudio.google.com/"}
  ]},
- {id:"prod_apps",title:"Aplicaciones en Producción & Repos (Auto-Catálogo)",items:[
-  {label:"✅ RADAR Tareas & Proyectos",meta:"GitHub Pages · Supabase",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/"},
-  {label:"📦 RADAR Tareas — Repo GitHub",meta:"radar-tareas",url:"https://github.com/beymarjhosrtcarrasquilla-hash/radar-tareas"},
-  {label:"💈 FrankBarber — Portal Cliente",meta:"fran-barbe.pages.dev",url:"https://fran-barbe.pages.dev"},
-  {label:"💈 FrankBarber — Portal Barbero",meta:"fran-barbe.pages.dev/barbero",url:"https://fran-barbe.pages.dev/barbero"},
-  {label:"📦 FrankBarber — Repo GitHub",meta:"barberia-turnos",url:"https://github.com/beymarjhosrtcarrasquilla-hash/barberia-turnos"},
-  {label:"📦 Centro de Mando — Repo GitHub",meta:"radar-centro-mando",url:"https://github.com/beymarjhosrtcarrasquilla-hash/radar-centro-mando"},
-  {label:"🎨 ON RAD4R — Estudio/Catálogo",meta:"onrad4r-estudio-catalogo",url:"https://beymarjhosrtcarrasquilla-hash.github.io/onrad4r-estudio-catalogo/"}
+ {id:"prod_apps",title:"Apps en Producción y Repos",items:[
+  {label:"RADAR Tareas & Proyectos",meta:"GitHub Pages · Supabase",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/"},
+  {label:"RADAR Tareas — Repo",meta:"radar-tareas",url:"https://github.com/beymarjhosrtcarrasquilla-hash/radar-tareas"},
+  {label:"FrankBarber — Portal Cliente",meta:"fran-barbe.pages.dev",url:"https://fran-barbe.pages.dev"},
+  {label:"FrankBarber — Portal Barbero",meta:"fran-barbe.pages.dev/barbero",url:"https://fran-barbe.pages.dev/barbero"},
+  {label:"FrankBarber — Repo",meta:"barberia-turnos",url:"https://github.com/beymarjhosrtcarrasquilla-hash/barberia-turnos"},
+  {label:"Centro de Mando — Repo",meta:"radar-centro-mando",url:"https://github.com/beymarjhosrtcarrasquilla-hash/radar-centro-mando"},
+  {label:"ON RAD4R — Estudio/Catálogo",meta:"onrad4r-estudio-catalogo",url:"https://beymarjhosrtcarrasquilla-hash.github.io/onrad4r-estudio-catalogo/"}
  ]},
- {title:"Infraestructura & Plataformas (Cuentas Activas)",items:[
-  {label:"🗄 Supabase Dashboard",meta:"Proyecto tubvnxcuwtnyfckkqtpk",url:"https://supabase.com/dashboard/project/tubvnxcuwtnyfckkqtpk"},
-  {label:"☁ Cloudflare Pages",meta:"dash.cloudflare.com",url:"https://dash.cloudflare.com/"},
-  {label:"🐙 GitHub Perfil",meta:"beymarjhosrtcarrasquilla-hash",url:"https://github.com/beymarjhosrtcarrasquilla-hash"},
-  {label:"📁 Google Drive Web",meta:"drive.google.com/drive/my-drive",url:"https://drive.google.com/drive/my-drive"},
-  {label:"📝 Google Keep",meta:"keep.google.com",url:"https://keep.google.com/"},
-  {label:"✅ Google Tasks",meta:"tasks.google.com",url:"https://tasks.google.com/"}
+ {title:"Infraestructura y Plataformas",items:[
+  {label:"Supabase Dashboard",meta:"Proyecto tubvnxcuwtnyfckkqtpk",url:"https://supabase.com/dashboard/project/tubvnxcuwtnyfckkqtpk"},
+  {label:"Cloudflare Pages",meta:"dash.cloudflare.com",url:"https://dash.cloudflare.com/"},
+  {label:"GitHub Perfil",meta:"beymarjhosrtcarrasquilla-hash",url:"https://github.com/beymarjhosrtcarrasquilla-hash"},
+  {label:"Google Drive Web",meta:"drive.google.com/drive/my-drive",url:"https://drive.google.com/drive/my-drive"},
+  {label:"Google Keep",meta:"keep.google.com",url:"https://keep.google.com/"},
+  {label:"Google Tasks",meta:"tasks.google.com",url:"https://tasks.google.com/"}
  ]},
- {title:"Carpetas Designadas & Comandos (1 clic)",items:[
-  {label:"📥 01_Misiones",meta:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\01_Misiones",copy:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\01_Misiones"},
-  {label:"📤 02_Resultados",meta:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\02_Resultados",copy:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\02_Resultados"},
-  {label:"💈 FrankBarber Local",meta:"C:\\Users\\beyma\\Projects\\Aplicaciones\\barberia-turnos",copy:"C:\\Users\\beyma\\Projects\\Aplicaciones\\barberia-turnos"},
-  {label:"🤖 Radar Bridge Local",meta:"C:\\Users\\beyma\\.telegram_bridge",copy:"C:\\Users\\beyma\\.telegram_bridge"},
-  {label:"🧵 Tienda ON RAD4R",meta:"C:\\Users\\beyma\\Mi unidad\\areas\\personales\\Archivo_Antigravity_Historico\\fabrica_contenido\\tienda_ropa",copy:"C:\\Users\\beyma\\Mi unidad\\areas\\personales\\Archivo_Antigravity_Historico\\fabrica_contenido\\tienda_ropa"},
-  {label:"🔐 SSH Linux Mint",meta:"ssh beymar@192.168.101.32",copy:"ssh beymar@192.168.101.32"}
+ {title:"Rutas Locales y Comandos",items:[
+  {label:"01_Misiones",meta:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\01_Misiones",copy:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\01_Misiones"},
+  {label:"02_Resultados",meta:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\02_Resultados",copy:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\02_Resultados"},
+  {label:"FrankBarber Local",meta:"C:\\Users\\beyma\\Projects\\Aplicaciones\\barberia-turnos",copy:"C:\\Users\\beyma\\Projects\\Aplicaciones\\barberia-turnos"},
+  {label:"Radar Bridge Local",meta:"C:\\Users\\beyma\\.telegram_bridge",copy:"C:\\Users\\beyma\\.telegram_bridge"},
+  {label:"Tienda ON RAD4R",meta:"C:\\Users\\beyma\\Mi unidad\\areas\\personales\\Archivo_Antigravity_Historico\\fabrica_contenido\\tienda_ropa",copy:"C:\\Users\\beyma\\Mi unidad\\areas\\personales\\Archivo_Antigravity_Historico\\fabrica_contenido\\tienda_ropa"},
+  {label:"SSH Linux Mint",meta:"ssh beymar@192.168.101.32",copy:"ssh beymar@192.168.101.32"}
  ]}
 ];
 function renderDock(){
@@ -739,9 +750,9 @@ function renderDock(){
     h+=`<div class="dock-cat">${esc(c.title)}</div><div class="dock-grid">`;
     c.items.forEach(it=>{
       if(it.url){
-        h+=`<a class="dock-item" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer"><span><span class="dock-lbl">${esc(it.label)}</span><span class="dock-meta">${esc(it.meta)}</span></span><span class="dock-act">↗ abrir</span></a>`;
+        h+=`<a class="dock-item" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer"><span><span class="dock-lbl">${esc(it.label)}</span><span class="dock-meta">${esc(it.meta)}</span></span><span class="dock-act" style="display:inline-flex;align-items:center;gap:4px">${SVG_IC.ext} Abrir</span></a>`;
       }else{
-        h+=`<button type="button" class="dock-item copy" data-copy="${esc(it.copy)}"><span><span class="dock-lbl">${esc(it.label)}</span><span class="dock-meta">${esc(it.meta)}</span></span><span class="dock-act">📋 copiar</span></button>`;
+        h+=`<button type="button" class="dock-item copy" data-copy="${esc(it.copy)}"><span><span class="dock-lbl">${esc(it.label)}</span><span class="dock-meta">${esc(it.meta)}</span></span><span class="dock-act" style="display:inline-flex;align-items:center;gap:4px">${SVG_IC.copy} Copiar</span></button>`;
       }
     });
     h+=`</div>`;
@@ -1070,7 +1081,7 @@ function renderMarco(){
   const emoObj=MD_EMOS.find(x=>x.id===mdState.emo);
   let h=`<div class="marco-ai">
     <input id="mdAiInp" type="text" placeholder="Opcional: ansioso sin plata, tarea java, parche..." value="">
-    <button type="button" class="btn-ai" id="btnNoSe">🧠 No sé qué hacer</button>
+    <button type="button" class="btn-ai" id="btnNoSe" style="display:inline-flex;align-items:center;gap:6px">${SVG_IC.spark}<span>Sugerir ruta</span></button>
   </div>`;
   if(mdState.aiNote)h+=`<div class="marco-ai-out">${mdState.aiNote}</div>`;
 
@@ -1162,10 +1173,10 @@ function renderMarco(){
 
   // Botonera Tycoon + RADAR Tareas + Cuadernos
   h+=`<div class="marco-foot">
-    <button type="button" class="btn-trace" id="btnTrace">▶ Trazar Ruta en Mapa (${rt.chain.join(" ➔ ")})</button>
-    <a class="btn-ext" href="${tasksUrl}" target="_blank" rel="noopener">✅ Abrir en RADAR Tareas</a>
+    <button type="button" class="btn-trace" id="btnTrace" style="display:inline-flex;align-items:center;justify-content:center;gap:6px">${SVG_IC.play}<span>Trazar Ruta (${rt.chain.join(" → ")})</span></button>
+    <a class="btn-ext" href="${tasksUrl}" target="_blank" rel="noopener">${SVG_IC.ext}<span>Abrir en Tareas</span></a>
   </div>
-  <div class="m-nbs"><span style="font-size:10px;color:var(--dim)">📓 Cuadernos:</span>${MD_NOTEBOOKS.map(n=>`<a class="m-nb" href="${n.url}" target="_blank" rel="noopener">${n.lbl}</a>`).join("")}</div>`;
+  <div class="m-nbs"><span style="font-size:10px;color:var(--dim)">Cuadernos:</span>${MD_NOTEBOOKS.map(n=>`<a class="m-nb" href="${n.url}" target="_blank" rel="noopener">${n.lbl}</a>`).join("")}</div>`;
 
   $("mbody").innerHTML=h;
 
@@ -1411,9 +1422,9 @@ function fitToScreen(){
   let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
   N.forEach(n=>{minX=Math.min(minX,n.x-n.w/2);minY=Math.min(minY,n.y-n.h/2);maxX=Math.max(maxX,n.x+n.w/2);maxY=Math.max(maxY,n.y+n.h/2)});
   const bw=maxX-minX+30,bh=maxY-minY+30,cxW=(minX+maxX)/2,cyW=(minY+maxY)/2;
-  const mob=W<=768,padX=mob?8:36,hud=$("hudBar");
+  const mob=W<=768,padX=mob?10:36,hud=$("hudBar"),sedeEl=$("sedeExplorer");
   const topH=hud?Math.ceil(hud.getBoundingClientRect().bottom)+10:(mob?70:78);
-  const botH=mob?44:74;
+  const botH=sedeEl?Math.ceil(H-sedeEl.getBoundingClientRect().top)+10:(mob?54:74);
   const aw=Math.max(100,W-padX*2),ah=Math.max(100,H-topH-botH);
   cam.z=Math.max(.22,Math.min(1.4,Math.min(aw/bw,ah/bh)));
   cam.x=W/2-cxW*cam.z;cam.y=topH+ah/2-cyW*cam.z;
@@ -1474,55 +1485,12 @@ function toolStatus(tl,st){
   const v=st[tl.live];
   return{txt:v||"—",cls:v==="activo"?"on":"off"};
 }
-const NODE_QUICK={
-  ceo:[
-    {label:"✅ RADAR Tareas",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/"},
-    {label:"🧭 Marco de Decisión",action:"marco"},
-    {label:"📓 Abrir Cuaderno",url:"https://gemini.google.com/notebook/dc93a1f9-196f-488f-b9ab-f3d033eb5819",nb:1},
-    {label:"✈ @Rad4r2076_bot",url:"https://t.me/Rad4r2076_bot"}
-  ],
-  cio:[
-    {label:"✅ RADAR Tareas",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/"},
-    {label:"📓 Cuaderno CIO",url:"https://gemini.google.com/notebook/2eb0fa51-9560-4d19-9ad7-834d1cbc77c1",nb:1}
-  ],
-  tareas:[
-    {label:"🌐 Abrir RADAR Tareas",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/"},
-    {label:"🧭 Marco de Decisión",action:"marco"}
-  ],
-  telegram:[{label:"✈ Abrir @Rad4r2076_bot",url:"https://t.me/Rad4r2076_bot"}],
-  windows:[
-    {label:"✈ @Rad4r2076_bot",url:"https://t.me/Rad4r2076_bot"},
-    {label:"✨ Gemini Web",url:"https://gemini.google.com/app"},
-    {label:"📋 Bridge Local",copy:"C:\\Users\\beyma\\.telegram_bridge"}
-  ],
-  ssh:[{label:"📋 Copiar SSH",copy:"ssh beymar@192.168.101.32"}],
-  linux:[
-    {label:"📋 Copiar SSH",copy:"ssh beymar@192.168.101.32"},
-    {label:"🗄 Drive Web",url:"https://drive.google.com/drive/my-drive"}
-  ],
-  taller:[
-    {label:"🎨 Estudio ON RAD4R",url:"https://beymarjhosrtcarrasquilla-hash.github.io/onrad4r-estudio-catalogo/"},
-    {label:"📋 Ruta Tienda",copy:"C:\\Users\\beyma\\Mi unidad\\areas\\personales\\Archivo_Antigravity_Historico\\fabrica_contenido\\tienda_ropa"}
-  ],
-  drive:[
-    {label:"🗄 Abrir Drive Web",url:"https://drive.google.com/drive/my-drive"},
-    {label:"📋 01_Misiones",copy:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\01_Misiones"},
-    {label:"📋 02_Resultados",copy:"C:\\Users\\beyma\\Mi unidad\\Antigravity_Mesa_Trabajo\\02_Resultados"}
-  ],
-  nube:[
-    {label:"✅ RADAR Tareas",url:"https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/"},
-    {label:"💈 FrankBarber",url:"https://fran-barbe.pages.dev"},
-    {label:"💈 Barbero",url:"https://fran-barbe.pages.dev/barbero"},
-    {label:"🗄 Supabase",url:"https://supabase.com/dashboard/project/tubvnxcuwtnyfckkqtpk"},
-    {label:"☁ Cloudflare",url:"https://dash.cloudflare.com/"}
-  ]
-};
 function focusNode(id){
   const n=NB[id];if(!n)return;
   sel=n.id;
   selRole=(OFFICE_ROLES[n.id]&&OFFICE_ROLES[n.id][0]?OFFICE_ROLES[n.id][0].id:null);
   cam.z=Math.max(cam.z,0.82);
-  cam.x=W/2-n.x*cam.z-(W>768?180:0);
+  cam.x=W/2-n.x*cam.z-(W>768?210:0);
   cam.y=H/2-n.y*cam.z;
   document.querySelectorAll(".sede-btn").forEach(b=>b.classList.toggle("active",b.dataset.sede===id));
   renderInsp();
@@ -1535,10 +1503,6 @@ function renderInsp(){
   if(!roles.some(r=>r.id===selRole))selRole=roles[0]?roles[0].id:null;
   const st=T?T.subagentes_estado:{};
   let h=`<h2>${n.ic} ${n.name}</h2><div class="off">${esc(n.sub)}</div>`;
-  const q=NODE_QUICK[n.id];
-  if(q&&q.length){
-    h+=`<div class="quick-bar">`+q.map(x=>x.action?`<button type="button" class="app-btn nb" data-qact="${esc(x.action)}" style="cursor:pointer;font-family:inherit">${esc(x.label)}</button>`:x.url?`<a class="app-btn ${x.nb?"nb":""}" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)}</a>`:`<button type="button" class="app-btn repo" data-qcopy="${esc(x.copy)}" style="cursor:pointer;font-family:inherit">${esc(x.label)}</button>`).join("")+`</div>`;
-  }
   if(stale())h+=`<div class="warn" style="margin-top:6px">Último latido hace ${ago(age())} (datos congelados)</div>`;
   if(n.id==="windows"){
     h+='<div class="tele-box">';
@@ -1562,15 +1526,15 @@ function renderInsp(){
     const r=roles.find(x=>x.id===selRole)||roles[0];
     document.querySelectorAll(".sede-btn").forEach(b=>b.classList.toggle("active",b.dataset.sede===n.id));
     h+=`<div class="role-box"><div class="role-box-head">${r.ic} ${esc(r.title)}</div><div class="role-box-desc">${esc(r.desc)}</div>`;
-    if(r.id==="ceo_dir"||r.id==="cio_arq"||r.id==="dev"||r.id==="apps_cloud"||r.id==="tareas_hub"){
+    if(r.id==="ceo_dir"||r.id==="cio_arq"||r.id==="tareas_hub"){
       const ts=TASKS_SNAP||{};
       const isHub=r.id==="tareas_hub";
       const items=(Array.isArray(ts.items)?ts.items:[]).slice(0,isHub?8:3);
       h+=`<div class="tasks-live-box">
-        <div class="tasks-live-head"><span>✅ Tareas &amp; Proyectos (radar-tareas)</span><a class="app-btn" style="padding:3px 8px;font-size:10px" href="https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/" target="_blank" rel="noopener noreferrer">↗ Abrir App</a></div>
+        <div class="tasks-live-head"><span>Tareas &amp; Proyectos</span><a class="app-btn" style="padding:3px 8px;font-size:10px" href="https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/" target="_blank" rel="noopener noreferrer">${SVG_IC.ext} Abrir App</a></div>
         <div class="tasks-live-grid">
           <div class="tl-stat"><div class="tl-val" style="color:var(--amb)">${esc(ts.pendientes_hoy??"—")}</div><div class="tl-lbl">Hoy</div></div>
-          <div class="tl-stat"><div class="tl-val" style="color:var(--cy)">${esc(ts.destacadas??"—")}</div><div class="tl-lbl">★ Fijadas</div></div>
+          <div class="tl-stat"><div class="tl-val" style="color:var(--cy)">${esc(ts.destacadas??"—")}</div><div class="tl-lbl">Fijadas</div></div>
           <div class="tl-stat"><div class="tl-val" style="color:var(--grn)">${esc(ts.proyectos_activos??"—")}</div><div class="tl-lbl">Proyectos</div></div>
           ${isHub
             ? `<div class="tl-stat"><div class="tl-val" style="color:var(--vio)">${esc(ts.completadas_24h??0)}</div><div class="tl-lbl">Hechas 24h</div></div>`
@@ -1580,11 +1544,11 @@ function renderInsp(){
         ${items.length?`<div class="tl-mini-list">${items.map(it=>{
           const areaVal=it.area_marco||it.lista||"General";
           const metaTxt=it.subtareas_total?`${it.progreso_pct}%`:areaVal;
-          return `<div class="tl-mini-item"><span class="tl-mini-t">${it.es_destacada?"★ ":""}${esc(it.titulo)}</span><span class="tl-mini-m">${esc(metaTxt)}</span><button type="button" class="tl-exec-btn js-exec-task" data-area="${esc(areaVal)}" data-title="${esc(it.titulo)}" title="Trazar ruta de ejecución en el mapa">▶ Ejecutar</button></div>`;
+          return `<div class="tl-mini-item"><span class="tl-mini-t">${it.es_destacada?"★ ":""}${esc(it.titulo)}</span><span class="tl-mini-m">${esc(metaTxt)}</span><button type="button" class="tl-exec-btn js-exec-task" data-area="${esc(areaVal)}" data-title="${esc(it.titulo)}" title="Trazar ruta de ejecución en el mapa">${SVG_IC.play} Ejecutar</button></div>`;
         }).join("")}</div>`:`<div style="font-size:11px;color:var(--dim);margin-bottom:6px">Sin tareas pendientes hoy en el snapshot.</div>`}
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:var(--dim)">
           <span>Sync: ${esc(ts.ultima_sync?String(ts.ultima_sync).slice(0,16).replace("T"," "):"—")}</span>
-          <a style="color:var(--amb);text-decoration:none" href="https://github.com/beymarjhosrtcarrasquilla-hash/radar-tareas" target="_blank" rel="noopener noreferrer">📦 Repo</a>
+          <a style="color:var(--amb);text-decoration:none" href="https://github.com/beymarjhosrtcarrasquilla-hash/radar-tareas" target="_blank" rel="noopener noreferrer">Repo GitHub</a>
         </div>
       </div>`;
     }
@@ -1611,9 +1575,9 @@ function renderInsp(){
     r.tools.forEach((tl,idx)=>{
       const s=toolStatus(tl,st);
       if(tl.url){
-        h+=`<a class="tool-item" href="${esc(tl.url)}" target="_blank" rel="noopener noreferrer"><span class="tool-main"><span class="tool-name">↗ ${esc(tl.name)}</span><span class="tool-desc">${esc(tl.desc)}</span></span><span class="tool-tag ${s.cls}">${esc(s.txt)}</span></a>`;
+        h+=`<a class="tool-item" href="${esc(tl.url)}" target="_blank" rel="noopener noreferrer"><span class="tool-main"><span class="tool-name" style="display:inline-flex;align-items:center;gap:5px">${SVG_IC.ext} ${esc(tl.name)}</span><span class="tool-desc">${esc(tl.desc)}</span></span><span class="tool-tag ${s.cls}">${esc(s.txt)}</span></a>`;
       }else{
-        h+=`<button type="button" class="tool-item" data-tidx="${idx}"><span class="tool-main"><span class="tool-name">⚙ ${esc(tl.name)}</span><span class="tool-desc">${esc(tl.desc)}</span></span><span class="tool-tag ${s.cls}">${esc(s.txt)}</span></button>`;
+        h+=`<button type="button" class="tool-item" data-tidx="${idx}"><span class="tool-main"><span class="tool-name" style="display:inline-flex;align-items:center;gap:5px">${tl.copy?SVG_IC.copy:SVG_IC.gear} ${esc(tl.name)}</span><span class="tool-desc">${esc(tl.desc)}</span></span><span class="tool-tag ${s.cls}">${esc(s.txt)}</span></button>`;
       }
     });
     h+=`</div>`;
@@ -1623,10 +1587,8 @@ function renderInsp(){
     h+=`</div>`;
   }
   h+="<h3>Últimos flujos bilaterales</h3>"+flowHtml(n.id);
-  h+=`<button class="act" id="reqUpd">⟳ Solicitar actualización inmediata</button>`;
+  h+=`<button class="act" id="reqUpd" style="display:inline-flex;align-items:center;justify-content:center;gap:6px">${SVG_IC.refresh}<span>Actualizar ahora</span></button>`;
   $("ibody").innerHTML=h;
-  $("ibody").querySelectorAll("button[data-qact]").forEach(b=>b.onclick=()=>{if(b.dataset.qact==="marco")openMarco(true)});
-  $("ibody").querySelectorAll("button[data-qcopy]").forEach(b=>b.onclick=()=>copyTxt(b.dataset.qcopy));
   $("ibody").querySelectorAll(".js-exec-task").forEach(b=>b.onclick=()=>executeTaskRoute(b.dataset.area,b.dataset.title));
   $("ibody").querySelectorAll(".role-tab").forEach(b=>b.onclick=()=>{selRole=b.dataset.role;renderInsp()});
   const activeRole=roles.find(x=>x.id===selRole);
