@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Centro de Mando Tycoon · RADAR v7.0</title>
+<title>Centro de Mando Tycoon · RADAR v7.1</title>
 <meta name="theme-color" content="#090612">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -251,7 +251,7 @@ button.act:hover{background:var(--grn);color:#090612}
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
       </span>
       <span class="title"><span class="t-full">CENTRO DE MANDO</span><span class="t-short">RADAR</span></span>
-      <span class="ver-pill">v7.0</span>
+      <span class="ver-pill">v7.1</span>
     </div>
     <div class="card" id="beat"><span class="badge wait">Esperando latido…</span></div>
   </div>
@@ -441,9 +441,16 @@ const OFFICE_ROLES={
    ]
   },
   {
-   id:"dev",short:"PROGRAMADOR",ic:"💻",tag:"Apps & Web",
-   title:"Programador de Aplicaciones",
-   desc:"Construye y despliega aplicaciones, portales y repositorios en Cloudflare Pages, GitHub Pages y Supabase.",
+   id:"dev",short:"DIR. INGENIERÍA",ic:"💻",tag:"Tech Lead",
+   title:"Director de Ingeniería (Tech Lead)",
+   desc:"Lidera la arquitectura técnica y al Equipo de 5 Especialistas en Radar bajo las normas de Antigravity_Mesa_Trabajo/00_Estandares/.",
+   team:[
+    {id:"01",name:"UI/UX Interfaces",std:"00_Estandares/01_UI_UX_INTERFACES.md",tag:"Diseño Visual",desc:"SVG limpio, mobile-first (<= 768px), micro-interacciones fluidas y captura visual previa."},
+    {id:"02",name:"Apps Internas CEO",std:"00_Estandares/02_APPS_INTERNAS_CEO.md",tag:"Ecosistema",desc:"Paleta Cyberpunk Púrpura, acceso directo con RLS, enlace Radar/Tareas y apps_registry.json."},
+    {id:"03",name:"Apps Clientes",std:"00_Estandares/03_APPS_CLIENTES.md",tag:"Comercial",desc:"Marca exclusiva del cliente (sin púrpura CEO), aislamiento por rol y PWA independiente."},
+    {id:"04",name:"Backend & RLS",std:"00_Estandares/04_BACKEND_SEGURIDAD.md",tag:"Supabase",desc:"Esquemas seguros (tubvnxcuwtnyfckkqtpk), RLS activo, sin DELETE físico anon ni secretos en cliente."},
+    {id:"05",name:"Técnico / QA",std:"00_Estandares/05_TECNICO_QA.md",tag:"centinela_qa.py",desc:"Depuración multiplataforma, sw.js auto-actualizable, node --check / py_compile y HTTP 200."}
+   ],
    apps:[
     {
      name:"FrankBarber (Cali)",
@@ -1000,13 +1007,13 @@ function tycoonRouteForCurrent(){
   }
   if(pan==="estudio"){
     if(sub==="prog"||sub==="investigacion")
-      return {label:"CEO ➔ CIO ➔ Programador / Estudio",chain:["👑 CEO","🧭 CIO","💻 Programador"],nodes:["ceo","cio","windows"],roles:["ceo_dir","cio_arq","dev"],pipes:["ceo-cio","cio-radar"],col:"#4fc3ff"};
+      return {label:"CEO ➔ CIO ➔ Dir. Ingeniería / Estudio",chain:["👑 CEO","🧭 CIO","💻 Dir. Ingeniería"],nodes:["ceo","cio","windows"],roles:["ceo_dir","cio_arq","dev"],pipes:["ceo-cio","cio-radar"],col:"#4fc3ff"};
     return {label:"CEO ➔ CIO ➔ Bodega Drive (Cuadernos / Docs)",chain:["👑 CEO","🧭 CIO","🗄 Drive"],nodes:["ceo","cio","drive"],roles:["ceo_dir","cio_arq","almacen"],pipes:["ceo-cio","cio-drive"],col:"#ffb300"};
   }
   if(pan==="trabajo_rad4r")
     return {label:"CEO ➔ CIO ➔ Radar ➔ Diseñador ON RAD4R",chain:["👑 CEO","🧭 CIO","🛠 Radar","🎨 Diseñador"],nodes:["ceo","cio","windows","taller"],roles:["ceo_dir","cio_arq","radar","disenador"],pipes:["ceo-cio","cio-radar","radar-taller"],col:"#ff4fd8"};
   if(pan==="trabajo_domi"&&sub==="vibe_coding")
-    return {label:"CEO ➔ CIO ➔ Programador de Aplicaciones (Radar)",chain:["👑 CEO","🧭 CIO","💻 Programador"],nodes:["ceo","cio","windows"],roles:["ceo_dir","cio_arq","radar","dev"],pipes:["ceo-cio","cio-radar"],col:"#4fc3ff"};
+    return {label:"CEO ➔ CIO ➔ Director de Ingeniería (Radar)",chain:["👑 CEO","🧭 CIO","💻 Dir. Ingeniería"],nodes:["ceo","cio","windows"],roles:["ceo_dir","cio_arq","radar","dev"],pipes:["ceo-cio","cio-radar"],col:"#4fc3ff"};
   if(pan==="trabajo_domi"&&sub==="soporte")
     return {label:"CEO ➔ CIO ➔ Radar / Técnico Sistemas",chain:["👑 CEO","🧭 CIO","🛡 Técnico"],nodes:["ceo","cio","windows"],roles:["ceo_dir","cio_arq","radar","tecnico"],pipes:["ceo-cio","cio-radar"],col:"#39ff88"};
   return {label:"CEO ➔ Telegram (Ejecución Inmediata)",chain:["👑 CEO","✈ Telegram"],nodes:["ceo","telegram"],roles:["ceo_dir","tg_hub"],pipes:["ceo-tg"],col:"#39ff88"};
@@ -1223,7 +1230,7 @@ function buildTaskRoute(area,title){
     return {label:`CEO ➔ Tareas ➔ CIO ➔ Radar ➔ Diseñador ON RAD4R${tTag}`,chain:["👑 CEO","✅ Tareas","🧭 CIO","🛠 Radar","🎨 Diseñador"],nodes:["ceo","tareas","cio","windows","taller"],pipes:["ceo-tareas","cio-tareas","cio-radar","radar-taller"],roles:["ceo_dir","tareas_hub","cio_arq","radar","disenador"],col:"#ff4fd8"};
   }
   if(/vibe|coding|trabajo|program|app|dev/.test(a)){
-    return {label:`CEO ➔ Tareas ➔ CIO ➔ Programador${tTag}`,chain:["👑 CEO","✅ Tareas","🧭 CIO","💻 Programador"],nodes:["ceo","tareas","cio","windows"],pipes:["ceo-tareas","cio-tareas","cio-radar"],roles:["ceo_dir","tareas_hub","cio_arq","dev"],col:"#39ff88"};
+    return {label:`CEO ➔ Tareas ➔ CIO ➔ Dir. Ingeniería${tTag}`,chain:["👑 CEO","✅ Tareas","🧭 CIO","💻 Dir. Ingeniería"],nodes:["ceo","tareas","cio","windows"],pipes:["ceo-tareas","cio-tareas","cio-radar"],roles:["ceo_dir","tareas_hub","cio_arq","dev"],col:"#39ff88"};
   }
   if(/estudio|universidad|cuaderno|clase/.test(a)){
     return {label:`CEO ➔ Tareas ➔ CIO (Cuaderno Estudio)${tTag}`,chain:["👑 CEO","✅ Tareas","🧭 CIO"],nodes:["ceo","tareas","cio"],pipes:["ceo-tareas","cio-tareas"],roles:["ceo_dir","tareas_hub","cio_arq"],col:"#c792ea"};
@@ -1592,6 +1599,10 @@ function renderInsp(){
         </div>
         <div class="quota-meta">Evento: ${esc(ql.trigger)} · ${qTime}</div>
       </div>`;
+    }
+    if(r.team&&r.team.length){
+      h+=`<div style="font-size:10px;font-weight:700;color:var(--vio);text-transform:uppercase;letter-spacing:.05em;margin:8px 0 6px">Equipo de Ingeniería (${r.team.length} · 00_Estandares/)</div>`;
+      h+=r.team.map(m=>`<div class="app-card" style="padding:7px 9px;margin-bottom:6px;border-left:2px solid var(--mg)"><div class="app-head"><span class="app-name">${esc(m.id)} · ${esc(m.name)}</span><span class="app-tag">${esc(m.tag)}</span></div><div class="app-desc" style="margin-bottom:4px">${esc(m.desc)}</div><div style="font-size:9.5px;color:var(--cy);font-family:var(--font-mono)">📄 ${esc(m.std)}</div></div>`).join("");
     }
     if(r.apps&&r.apps.length){
       h+=r.apps.map(a=>`<div class="app-card"><div class="app-head"><span class="app-name">${esc(a.name)}</span><span class="app-tag">${esc(a.tag)}</span></div><div class="app-desc">${esc(a.desc)}</div><div class="app-links">${a.links.map(l=>`<a class="app-btn ${l.repo?"repo":""}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join("")}</div></div>`).join("");
