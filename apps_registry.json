@@ -7,8 +7,8 @@
       "name": "RADAR Tareas & Proyectos",
       "tag": "GitHub Pages · Supabase",
       "status": "live",
-      "version": "6.2.0",
-      "desc": "Gestor ejecutivo v6.2 con pestaña Archivados y restauración, subtareas completas (fecha, hora, prioridad, estrella, duración, carga, reordenamiento y archivar/restaurar), 5 bloques y predicción de tiempo.",
+      "version": "6.3.0",
+      "desc": "Gestor ejecutivo v6.3 con lista principal limpia de subtareas, edición centralizada en modal (título, fecha, hora, complejidad/pronóstico de demora, prioridad, destacada y archivado lógico con recálculo instantáneo), predicción de carga acumulada y restauración.",
       "url": "https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/",
       "repo": "https://github.com/beymarjhosrtcarrasquilla-hash/radar-tareas",
       "links": [
