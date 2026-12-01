@@ -1,14 +1,14 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-11-30T18:54:33-05:00",
+  "updated_at": "2026-12-01T16:52:14-05:00",
   "apps": [
     {
       "id": "radar-tareas",
       "name": "RADAR Tareas & Proyectos",
       "tag": "GitHub Pages · Supabase",
       "status": "live",
-      "version": "5.0.0",
-      "desc": "Gestor ejecutivo de tareas y proyectos con subtareas anidadas (0-100%), vista Destacadas/Hoy, horarios diferenciados Mar-Vie/Sáb-Lun y Marco de Decisión.",
+      "version": "6.0.0",
+      "desc": "Gestor ejecutivo v6.0 con Mini-Recuadro de Sugerencia, 5 mini-bloques jerárquicos, predicción de tiempo/margen, alertas rojas de plazo y Rutina con subtareas.",
       "url": "https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/",
       "repo": "https://github.com/beymarjhosrtcarrasquilla-hash/radar-tareas",
       "links": [
@@ -115,12 +115,13 @@
     }
   ],
   "tasks_snapshot": {
-    "ultima_sync": "2026-11-30T18:54:31-05:00",
-    "pendientes_hoy": 0,
-    "destacadas": 0,
-    "proyectos_activos": 0,
+    "ultima_sync": "2026-12-01T16:52:14-05:00",
+    "pendientes_hoy": 4,
+    "destacadas": 4,
     "vencidas_deadline": 0,
-    "completadas_24h": 0,
-    "items": []
+    "en_riesgo_tiempo": 0,
+    "proyectos_activos": 3,
+    "total_activas": 4,
+    "sugerencia_actual": "Inicio del día"
   }
 }
