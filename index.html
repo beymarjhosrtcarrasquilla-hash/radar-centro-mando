@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Centro de Mando Tycoon · RADAR v9.9</title>
+<title>Centro de Mando Tycoon · RADAR v9.10</title>
 <meta name="theme-color" content="#090612">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -328,7 +328,7 @@ button.act:hover{background:var(--grn);color:#090612}
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
       </span>
       <span class="title"><span class="t-full">CENTRO DE MANDO</span><span class="t-short">RADAR</span></span>
-      <span class="ver-pill">v9.9</span>
+      <span class="ver-pill">v9.10</span>
     </div>
     <div class="card" id="beat"><span class="badge wait">Esperando latido…</span></div>
   </div>
@@ -2016,6 +2016,20 @@ function txt3(s,wx,wy,wz,c,sz,al,mono=false){
   const p=proj(wx,wy,wz);
   txt(s,p.x,p.y,c,Math.max(5.5,sz*p.s),al,mono);
 }
+function txtFloor(s,wx,wy,wz,c,sz,al="center",mono=false,maxW=0){
+  const p0=proj(wx,wy,wz),px1=proj(wx+10,wy,wz),py1=proj(wx,wy+10,wz);
+  let ux=(px1.x-p0.x)/10,uy=(px1.y-p0.y)/10;
+  let vx=(py1.x-p0.x)/10,vy=(py1.y-p0.y)/10;
+  if(ux<0){ux=-ux;uy=-uy;vx=-vx;vy=-vy;}
+  cx.save();
+  cx.transform(ux,uy,vx,vy,p0.x,p0.y);
+  cx.fillStyle=c;
+  cx.font=`${mono?"600":"700"} ${sz}px ${mono?'"JetBrains Mono",monospace':'"Inter",system-ui,sans-serif'}`;
+  cx.textAlign=al;cx.textBaseline="middle";
+  if(maxW>0)cx.fillText(s,0,0,maxW);
+  else cx.fillText(s,0,0);
+  cx.restore();
+}
 function poly3D(pts3,fill,stroke,lw=1){
   if(!pts3.length)return;
   cx.beginPath();
@@ -2081,12 +2095,13 @@ function building(n,led){
   for(let gx=x+48;gx<x+n.w;gx+=48)line3D(gx,y+22,Z1,gx,y+n.h,Z1,"rgba(168,85,247,0.08)",1);
   for(let gy=y+48;gy<y+n.h;gy+=48)line3D(x,gy,Z1,x+n.w,gy,Z1,"rgba(168,85,247,0.08)",1);
   const infraTxt=(n.infra||n.name).toUpperCase();
-  const maxInfW=n.id==="windows"?n.w*0.36:Math.min(130,n.w*0.42);
-  poly3D([[x+6,y+5,Z1+0.15],[x+6+maxInfW,y+5,Z1+0.15],[x+6+maxInfW,y+19,Z1+0.15],[x+6,y+19,Z1+0.15]],"rgba(9,6,18,0.42)","rgba(192,132,252,0.10)",0.6);
-  const pInf=proj(x+11,y+12,Z1+0.25);
-  txt(infraTxt,pInf.x,pInf.y,"rgba(196,181,253,0.46)",Math.max(4.8,6.0*pInf.s),"left",true);
+  const maxInfW=n.id==="windows"?n.w*0.34:Math.min(118,n.w*0.38);
+  poly3D([[x+6,y+5,Z1+0.15],[x+6+maxInfW,y+5,Z1+0.15],[x+6+maxInfW,y+19,Z1+0.15],[x+6,y+19,Z1+0.15]],"rgba(9,6,18,0.44)","rgba(192,132,252,0.12)",0.6);
+  txtFloor(infraTxt,x+6+maxInfW/2,y+12,Z1+0.25,"rgba(196,181,253,0.56)",5.8,"center",true,maxInfW-8);
   if(n.id!=="windows"){
-    txt3(n.name.toUpperCase(),x+n.w-22,y+12,Z1+0.25,"rgba(233,213,255,0.28)",5.8,"right",true);
+    const nmX=x+6+maxInfW+6,nmW=Math.max(40,(x+n.w-22)-nmX);
+    poly3D([[nmX,y+5,Z1+0.15],[nmX+nmW,y+5,Z1+0.15],[nmX+nmW,y+19,Z1+0.15],[nmX,y+19,Z1+0.15]],"rgba(9,6,18,0.34)","rgba(192,132,252,0.08)",0.5);
+    txtFloor(n.name.toUpperCase(),nmX+nmW/2,y+12,Z1+0.25,"rgba(233,213,255,0.44)",5.8,"center",true,nmW-8);
   }
   cx.restore();
   if(isSel){
@@ -2140,6 +2155,7 @@ function pushRoleProps3D(parts,ax,ay,zBase,roleId,accent,liveOn,t){
       cx.beginPath();cx.arc(pS.x,pS.y,4.5*pS.s,-Math.PI*0.85,-Math.PI*0.1);cx.stroke();
       cx.beginPath();cx.arc(pS.x,pS.y,7.5*pS.s,-Math.PI*0.85,-Math.PI*0.1);cx.stroke();cx.restore();
     });
+    addBox(ax+15,ay+1,7,9,zBase,zBase+3.5,"#150E26","#38BDF8","#0C4A6E","#0284C7",0.7,"#34D399",zBase);
   }else if(roleId==="dev"){
     addBox(ax-20,ay-13,11,4,zT,zT+6,"#C084FC",null,"#3B0764","#6B21A8",0.6);
     addBox(ax-7,ay-13,13,4,zT,zT+6.5,"#34D399",null,"#064E3B","#047857",0.6);
@@ -2179,6 +2195,7 @@ function pushRoleProps3D(parts,ax,ay,zBase,roleId,accent,liveOn,t){
     addBox(ax+1,ay-13,8,4,zT,zT+8,"#090612","#38BDF8","#0C4A6E","#075985",0.7,"#E879F9");
     addBox(ax+12,ay-11,4,4,zT,zT+1.8,"#E879F9",null,"#701A75","#A21CAF",0.5);
     addBox(ax+17,ay-11,4,4,zT,zT+1.8,"#38BDF8",null,"#0C4A6E","#0284C7",0.5);
+    addBox(ax-22,ay+2,7,10,zBase,zBase+4.2,"#19102E","#E879F9","#4A044E","#701A75",0.7,"#F5F3FF",zBase);
   }else if(roleId==="curador"){
     addBox(ax-20,ay-13,26,11,zT,zT+1,"#120B22","rgba(192,132,252,0.55)","#070410","#110922",0.7);
     addPart(ax-8,ay-8,zT+1.4,()=>{
@@ -2194,10 +2211,12 @@ function pushRoleProps3D(parts,ax,ay,zBase,roleId,accent,liveOn,t){
     addBox(ax-18,ay-12,11,7,zT,zT+5.5,"#150E26","#FBBF24","#070410","#110922",0.7,"#FBBF24");
     addBox(ax-5,ay-12,11,7,zT,zT+5.5,"#150E26","#34D399","#070410","#110922",0.7,"#34D399");
     addBox(ax+8,ay-12,11,7,zT,zT+5.5,"#150E26","#C084FC","#070410","#110922",0.7,"#C084FC");
+    addBox(ax+15,ay+2,7,9,zBase,zBase+4.5,"#19102E","#FBBF24","#78350F","#B45309",0.7,"#34D399",zBase);
   }else{
     addBox(ax-17,ay-12,10,6,zT,zT+6.5,"#150E26","#2DD4BF","#134E4A","#0F766E",0.7,"#2DD4BF");
     addBox(ax-5,ay-12,10,6,zT,zT+6.5,"#150E26","#C084FC","#4C1D95","#6D28D9",0.7,"#C084FC");
     addBox(ax+7,ay-12,10,6,zT,zT+6.5,"#150E26","#34D399","#064E3B","#047857",0.7,"#34D399");
+    addBox(ax+15,ay+2,7,9,zBase,zBase+3.5,"#150E26","#2DD4BF","#134E4A","#0F766E",0.7,"#38BDF8",zBase);
   }
 }
 function drawTycoonAvatar(ax,ay,zBase,roleId,accent,liveOn,t){
@@ -2247,6 +2266,32 @@ function drawTycoonAvatar(ax,ay,zBase,roleId,accent,liveOn,t){
   parts.sort((a,b)=>b.d-a.d);
   parts.forEach(p=>p.fn());
 }
+const ROLE_TOKENS={
+  ceo_dir:[{k:"DIR",c:"#FBBF24"},{k:"SK",c:"#C084FC"},{k:"BOT",c:"#38BDF8"}],
+  cio_arq:[{k:"ARQ",c:"#C084FC"},{k:"DSP",c:"#38BDF8"},{k:"MIS",c:"#FBBF24"}],
+  tareas_hub:[{k:"SBP",c:"#2DD4BF"},{k:"MRC",c:"#A855F7"},{k:"JSN",c:"#FBBF24"}],
+  tg_hub:[{k:"BOT",c:"#38BDF8"},{k:"ALT",c:"#FB7185"},{k:"DLV",c:"#34D399"}],
+  radar:[{k:"CLI",c:"#34D399"},{k:"TG",c:"#38BDF8"},{k:"DRV",c:"#FBBF24"}],
+  dev:[{k:"SK",c:"#C084FC"},{k:"RLS",c:"#2DD4BF"},{k:"GIT",c:"#38BDF8"}],
+  tecnico:[{k:"TMP",c:"#FB7185"},{k:"QA",c:"#34D399"},{k:"DRV",c:"#FBBF24"}],
+  osint:[{k:"OSN",c:"#38BDF8"},{k:"SCT",c:"#34D399"},{k:"DRV",c:"#FBBF24"}],
+  disenador:[{k:"DTF",c:"#E879F9"},{k:"3D",c:"#38BDF8"},{k:"SK",c:"#C084FC"}],
+  curador:[{k:"CAT",c:"#C084FC"},{k:"ART",c:"#E879F9"},{k:"DTF",c:"#FBBF24"}],
+  almacen:[{k:"MIS",c:"#FBBF24"},{k:"RES",c:"#34D399"},{k:"ART",c:"#C084FC"}],
+  apps_cloud:[{k:"SBP",c:"#2DD4BF"},{k:"CF",c:"#FBBF24"},{k:"NTF",c:"#38BDF8"}]
+};
+function drawRoleTokensFloor(roleId,cx0,cy0,z1,maxSpan){
+  const toks=ROLE_TOKENS[roleId];if(!toks||!toks.length)return;
+  const tw=Math.min(22,Math.max(15,(maxSpan-8)/toks.length-3)),th=9.5,gap=3.5;
+  const tot=toks.length*tw+(toks.length-1)*gap;
+  let sx=cx0-tot/2;
+  toks.forEach(tk=>{
+    poly3D([[sx,cy0,z1+0.18],[sx+tw,cy0,z1+0.18],[sx+tw,cy0+th,z1+0.18],[sx,cy0+th,z1+0.18]],"rgba(9,6,18,0.58)",tk.c,0.75);
+    poly3D([[sx,cy0,z1+0.24],[sx+2.5,cy0,z1+0.24],[sx+2.5,cy0+th,z1+0.24],[sx,cy0+th,z1+0.24]],tk.c,null);
+    txtFloor(tk.k,sx+tw/2+1,cy0+th/2,z1+0.3,"rgba(245,243,255,0.88)",4.6,"center",true,tw-5);
+    sx+=tw+gap;
+  });
+}
 function drawRoleDesk(officeId,r,rx,ry,rw,rh,accent,liveOn,t){
   roleBoxes.push({officeId,roleId:r.id,x:rx,y:ry,w:rw,h:rh});
   const active=(sel===officeId&&selRole===r.id);
@@ -2262,37 +2307,37 @@ function drawRoleDesk(officeId,r,rx,ry,rw,rh,accent,liveOn,t){
   // Recorte al piso del puesto para cero cruces de etiquetas al orbitar
   cx.save();
   clipPoly3D([[rx+2,ry+2,Z1],[rx+rw-2,ry+2,Z1],[rx+rw-2,ry+rh-2,Z1],[rx+2,ry+rh-2,Z1]]);
-  const labelCol=inRt?activeRoute.col:active?"#E879F9":"rgba(245,243,255,0.82)";
+  const labelCol=inRt?activeRoute.col:active?"#E879F9":"rgba(245,243,255,0.86)";
   const compactH=rh<88;
-  // Rotulado discreto en el piso de la estación (debajo de avatares y props)
+  // Rotulado discreto anclado al piso de la estación (orientado con el mapa)
   cx.save();
   const flTxt=(r.short||r.title||"").toUpperCase();
   const flSub=(r.tag||"").toUpperCase();
-  const flY=compactH?(ry+Math.max(14,(rh-27)*0.48)):(ry+46+(rh-72)*0.48);
+  const flY=compactH?(ry+Math.max(14,(rh-27)*0.48)):(ry+46+(rh-82)*0.44);
   const flX=compactH?(rx+64+Math.max(40,rw-70)/2):(rx+rw/2);
   const flW=compactH?Math.max(40,rw-76):Math.max(48,rw-18);
-  const flSz=Math.min(10.0,Math.max(6.4,flW/Math.max(6,flTxt.length*0.75)));
+  const flSz=Math.min(10.0,Math.max(6.2,flW/Math.max(6,flTxt.length*0.75)));
   cx.globalAlpha*=0.12;
-  txt3(flTxt,flX,flY,Z1+0.08,"#E9D5FF",flSz,"center");
+  txtFloor(flTxt,flX,flY,Z1+0.08,"#E9D5FF",flSz,"center",false,flW);
   if(!compactH&&rh>=118&&flSub){
     cx.globalAlpha*=0.7;
-    txt3(flSub,flX,flY+flSz*0.95,Z1+0.08,"#C4B5FD",Math.max(5.2,flSz*0.6),"center",true);
+    txtFloor(flSub,flX,flY+flSz*0.95,Z1+0.08,"#C4B5FD",Math.max(5.0,flSz*0.58),"center",true,flW);
   }
   cx.restore();
   if(compactH){
     const lx=rx+64,lw=Math.max(40,rw-70),ly=ry+rh-27;
-    poly3D([[lx,ly,Z1+0.2],[lx+lw,ly,Z1+0.2],[lx+lw,ly+22,Z1+0.2],[lx,ly+22,Z1+0.2]],"rgba(9,6,18,0.56)","rgba(192,132,252,0.14)",0.6);
-    const maxC=Math.max(8,Math.floor((lw-10)/4.8));
-    txt3(r.short.slice(0,maxC),lx+6,ly+7.5,Z1+0.35,labelCol,7.6,"left");
-    txt3(r.tag.slice(0,maxC+2),lx+6,ly+16.5,Z1+0.35,accent,6.0,"left",true);
+    drawRoleTokensFloor(r.id,lx+lw/2,Math.max(ry+6,ly-13),Z1,lw);
+    poly3D([[lx,ly,Z1+0.2],[lx+lw,ly,Z1+0.2],[lx+lw,ly+22,Z1+0.2],[lx,ly+22,Z1+0.2]],"rgba(9,6,18,0.58)","rgba(192,132,252,0.16)",0.6);
+    txtFloor(r.short,lx+lw/2,ly+7.5,Z1+0.35,labelCol,7.4,"center",false,lw-8);
+    txtFloor(r.tag,lx+lw/2,ly+16.5,Z1+0.35,accent,5.8,"center",true,lw-8);
     cx.restore();
     drawTycoonAvatar(rx+33,ry+rh/2-1,Z1,r.id,accent,liveOn,t||0);
   }else{
-    const maxC=Math.max(9,Math.floor((rw-16)/4.8));
     const pyN=ry+rh-26;
-    poly3D([[rx+6,pyN,Z1+0.2],[rx+rw-6,pyN,Z1+0.2],[rx+rw-6,pyN+21,Z1+0.2],[rx+6,pyN+21,Z1+0.2]],"rgba(9,6,18,0.56)","rgba(192,132,252,0.14)",0.6);
-    txt3(r.short.slice(0,maxC),rx+rw/2,pyN+7.2,Z1+0.35,labelCol,7.5,"center");
-    txt3(r.tag.slice(0,maxC+2),rx+rw/2,pyN+16,Z1+0.35,accent,6.0,"center",true);
+    drawRoleTokensFloor(r.id,rx+rw/2,pyN-13,Z1,rw-12);
+    poly3D([[rx+6,pyN,Z1+0.2],[rx+rw-6,pyN,Z1+0.2],[rx+rw-6,pyN+21,Z1+0.2],[rx+6,pyN+21,Z1+0.2]],"rgba(9,6,18,0.58)","rgba(192,132,252,0.16)",0.6);
+    txtFloor(r.short,rx+rw/2,pyN+7.2,Z1+0.35,labelCol,7.3,"center",false,rw-18);
+    txtFloor(r.tag,rx+rw/2,pyN+16,Z1+0.35,accent,5.8,"center",true,rw-18);
     cx.restore();
     const ax=rx+rw/2, ay=ry+Math.min(28,rh*0.24);
     drawTycoonAvatar(ax,ay,Z1,r.id,accent,liveOn,t||0);
@@ -2308,7 +2353,30 @@ function drawWindows(n,t){
   const tmp=T&&T.temperatura_c!=null?T.temperatura_c.toFixed(0)+"°C":"—";
   const cpu=T&&T.cpu_pct!=null?T.cpu_pct+"%":"—";
   const ram=T&&T.ram_pct!=null?T.ram_pct+"%":"—";
-  txt3(`${est} ${tmp} · ${cpu}/${ram}`,x+n.w-22,y+12,18.4,led,6.5,"right",true);
+  cx.save();
+  clipPoly3D([[x+1.5,y+1.5,18],[x+n.w-1.5,y+1.5,18],[x+n.w-1.5,y+n.h-1.5,18],[x+1.5,y+n.h-1.5,18]]);
+  const stX=x+n.w*0.34+12,stW=Math.max(80,(x+n.w-22)-stX);
+  poly3D([[stX,y+5,18.15],[stX+stW,y+5,18.15],[stX+stW,y+19,18.15],[stX,y+19,18.15]],"rgba(9,6,18,0.44)","rgba(192,132,252,0.12)",0.6);
+  txtFloor(`${est} ${tmp} · ${cpu}/${ram}`,stX+stW/2,y+12,18.25,led,6.0,"center",true,stW-10);
+  cx.restore();
+  // Mini-barras 3D discretas de Temperatura y CPU al costado izquierdo de Windows
+  const gx=x-20,gy=y+72,gw=16,gh=156;
+  box3D(gx,gy,gw,gh,0,14,"rgba(15,10,30,0.88)","rgba(192,132,252,0.34)","#090514","#120A24",1,led);
+  const tRaw=T&&T.temperatura_c!=null?Number(T.temperatura_c):null;
+  const cRaw=T&&T.cpu_pct!=null?Number(T.cpu_pct):null;
+  const tRatio=tRaw!=null?Math.max(0,Math.min(1,tRaw/90)):0;
+  const cRatio=cRaw!=null?Math.max(0,Math.min(1,cRaw/100)):0;
+  const tCol=tRaw==null?"#6B7280":tRaw>65?"#FB7185":tRaw>52?"#FBBF24":"#34D399";
+  const cCol=cRaw==null?"#6B7280":cRaw>85?"#FB7185":cRaw>60?"#FBBF24":"#38BDF8";
+  [[gx+2.5,tRatio,tCol,"T°",tRaw!=null?Math.round(tRaw)+"°":"—"],[gx+9.5,cRatio,cCol,"CPU",cRaw!=null?Math.round(cRaw)+"%":"—"]].forEach(([bx,rat,col,lbl,val])=>{
+    box3D(bx,gy+10,4,118,14,15.2,"rgba(9,6,18,0.92)","rgba(192,132,252,0.18)","#05030A","#090612",0.5);
+    if(rat>0.02){
+      const fh=Math.max(4,118*rat);
+      box3D(bx+0.4,gy+128-fh,3.2,fh,15.2,17.5,col,null,"#090612",col,0.4);
+    }
+    txtFloor(lbl,bx+2,gy+136,14.3,col,4.1,"center",true,7);
+    txtFloor(val,bx+2,gy+146,14.3,"rgba(245,243,255,0.78)",4.1,"center",true,7);
+  });
   if(T&&T.estado_radar!=="libre"){
     poly3D([[x+12,y+26,18.5],[x+n.w-12,y+26,18.5],[x+n.w-12,y+31,18.5],[x+12,y+31,18.5]],"rgba(9,6,18,0.9)",null);
     const pw=Math.max(8,(n.w-24)*(T.progreso_pct||0)/100);
@@ -2369,8 +2437,11 @@ function drawSshNode(n){
   const pLed=proj(x+n.w-12,y+13,Z1+1);
   cx.save();cx.fillStyle=led;cx.globalAlpha=0.25;cx.beginPath();cx.arc(pLed.x,pLed.y,6*pLed.s,0,Math.PI*2);cx.fill();
   cx.globalAlpha=1;cx.beginPath();cx.arc(pLed.x,pLed.y,3.2*pLed.s,0,Math.PI*2);cx.fill();cx.restore();
-  txt3(n.ic+" "+n.name,n.x-4,y+17,Z1+1,"#F5F3FF",9.8,"center");
-  txt3(n.sub,n.x,y+34,Z1+1,"#C4B5FD",7.8,"center",true);
+  cx.save();
+  clipPoly3D([[x+1.5,y+1.5,Z1],[x+n.w-1.5,y+1.5,Z1],[x+n.w-1.5,y+n.h-1.5,Z1],[x+1.5,y+n.h-1.5,Z1]]);
+  txtFloor(n.ic+" "+n.name,n.x-4,y+17,Z1+0.25,"#F5F3FF",8.6,"center",false,n.w-28);
+  txtFloor(n.sub,n.x,y+34,Z1+0.25,"#C4B5FD",7.0,"center",true,n.w-12);
+  cx.restore();
 }
 function drawNode(n,t){
   const inRt=activeRoute?activeRoute.nodes.includes(n.id):false;
