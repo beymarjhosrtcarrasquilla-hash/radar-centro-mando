@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Centro de Mando Tycoon · RADAR v9.3</title>
+<title>Centro de Mando Tycoon · RADAR v9.4</title>
 <meta name="theme-color" content="#090612">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -245,6 +245,15 @@ button.act:hover{background:var(--grn);color:#090612}
 .m-nbs{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);align-items:center}
 .m-nb{font-size:10px;padding:3px 8px;border-radius:999px;border:1px solid rgba(192,132,252,.45);color:var(--vio);text-decoration:none;background:rgba(168,85,247,.12)}
 .m-nb:hover{background:var(--pur);color:#090612}
+.m-neuron{background:rgba(9,6,18,.82);border:1px solid rgba(168,85,247,.38);border-radius:12px;padding:8px 10px;margin-bottom:11px}
+.m-neuron-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:10px}
+.m-neuron-title{font-weight:700;color:var(--vio);letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:5px}
+.m-neuron-route{font-family:var(--font-mono);font-size:9.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64%}
+.m-neuron-svg{width:100%;height:auto;max-height:152px;display:block;overflow:visible}
+@keyframes mnPulse{to{stroke-dashoffset:-24}}
+.mn-flow{stroke-dasharray:6 6;animation:mnPulse 1.3s linear infinite}
+.mn-node{cursor:pointer}
+@media(max-width:540px){.m-neuron{padding:7px 8px}.m-neuron-route{max-width:54%;font-size:9px}}
 
 #routePill{position:fixed;bottom:58px;left:50%;transform:translateX(-50%);background:rgba(21,14,38,.96);border:1px solid var(--mg);border-radius:999px;padding:6px 14px;font-size:11.5px;font-weight:600;display:none;align-items:center;gap:10px;z-index:8;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 24px rgba(0,0,0,.55)}
 #routePill.open{display:flex}
@@ -289,7 +298,7 @@ button.act:hover{background:var(--grn);color:#090612}
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
       </span>
       <span class="title"><span class="t-full">CENTRO DE MANDO</span><span class="t-short">RADAR</span></span>
-      <span class="ver-pill">v9.3</span>
+      <span class="ver-pill">v9.4</span>
     </div>
     <div class="card" id="beat"><span class="badge wait">Esperando latido…</span></div>
   </div>
@@ -1140,6 +1149,111 @@ function runNoSeQueHacer(rawTxt){
   renderMarco();
 }
 
+function renderMarcoNeuron(v,rt){
+  const emoCol={estable:"#34d399",ansioso:"#fbbf24",triste:"#38bdf8",enojado:"#fb7185",bloqueado:"#a855f7",cansado:"#c084fc"}[mdState.emo]||"#c084fc";
+  const destCol=v.isReg?emoCol:(rt.col||"#34d399");
+  const emoIdx=Math.max(0,MD_EMOS.findIndex(x=>x.id===mdState.emo));
+  const panIdx=Math.max(0,MD_PANS.findIndex(x=>x.id===mdState.pan));
+  const eY=i=>18+i*21.5;
+  const pY=i=>14+i*19.3;
+  const cY=[24,56,88,120];
+  const xE=56,xP=228,xC=408,xD=582,dY=72;
+  const bez=(x1,y1,x2,y2)=>{const mx=(x1+x2)/2;return `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;};
+
+  const panShort={estudio:"Estudio",trabajo_rad4r:"ON RAD4R",trabajo_domi:"Trabajo",musica:"Música",amigos:"Amigos",deporte:"Deporte",libre:"Libre"};
+  const ctxVals=[
+    {k:"⏱",v:(MD_CTX.time.find(x=>x.id===mdState.time)||{}).lbl||""},
+    {k:"💵",v:(MD_CTX.budget.find(x=>x.id===mdState.budget)||{}).lbl||""},
+    {k:"📍",v:((MD_CTX.loc.find(x=>x.id===mdState.loc)||{}).lbl||"").replace(/^[^\s]+\s/,"")},
+    {k:"🌤",v:(MD_CTX.moment.find(x=>x.id===mdState.moment)||{}).lbl||""}
+  ];
+  const destLbl=v.isReg?`Regulación ${MD_EMOS[emoIdx].mins}m`:(rt.chain[rt.chain.length-1]||"Destino").replace(/^[^\s]+\s/,"");
+  const subLbl=v.isReg?"Prioridad 1":(panShort[mdState.pan]||"");
+  const routeSummary=v.isReg?`${MD_EMOS[emoIdx].lbl} → ${destLbl}`:`${MD_EMOS[emoIdx].lbl} → ${panShort[mdState.pan]||mdState.pan} → ${ctxVals[0].v} · ${ctxVals[1].v} → ${destLbl}`;
+
+  let paths="";
+  // Malla sináptica base (tenue)
+  MD_PANS.forEach((_,pi)=>{
+    paths+=`<path d="${bez(xE+44,eY(emoIdx),xP-46,pY(pi))}" fill="none" stroke="rgba(192,132,252,.13)" stroke-width="1"/>`;
+  });
+  cY.forEach(cy=>{
+    paths+=`<path d="${bez(xP+46,pY(panIdx),xC-46,cy)}" fill="none" stroke="rgba(192,132,252,.13)" stroke-width="1"/>`;
+    paths+=`<path d="${bez(xC+46,cy,xD-56,dY)}" fill="none" stroke="rgba(192,132,252,.13)" stroke-width="1"/>`;
+  });
+
+  // Trazado activo iluminado
+  if(v.isReg){
+    const d=bez(xE+44,eY(emoIdx),xD-56,dY);
+    paths+=`<path d="${d}" fill="none" stroke="${emoCol}" stroke-opacity=".35" stroke-width="3.5"/>`;
+    paths+=`<path d="${d}" fill="none" stroke="${emoCol}" stroke-width="2" class="mn-flow"/>`;
+  }else{
+    const dEP=bez(xE+44,eY(emoIdx),xP-46,pY(panIdx));
+    paths+=`<path d="${dEP}" fill="none" stroke="${emoCol}" stroke-opacity=".35" stroke-width="3"/>`;
+    paths+=`<path d="${dEP}" fill="none" stroke="#38bdf8" stroke-width="1.8" class="mn-flow"/>`;
+    cY.forEach(cy=>{
+      const dPC=bez(xP+46,pY(panIdx),xC-46,cy);
+      const dCD=bez(xC+46,cy,xD-56,dY);
+      paths+=`<path d="${dPC}" fill="none" stroke="#38bdf8" stroke-opacity=".35" stroke-width="2"/>`;
+      paths+=`<path d="${dPC}" fill="none" stroke="#e879f9" stroke-width="1.4" class="mn-flow"/>`;
+      paths+=`<path d="${dCD}" fill="none" stroke="${destCol}" stroke-opacity=".35" stroke-width="2"/>`;
+      paths+=`<path d="${dCD}" fill="none" stroke="${destCol}" stroke-width="1.5" class="mn-flow"/>`;
+    });
+  }
+
+  let nodes="";
+  // Columna 1: Estado / Energía
+  MD_EMOS.forEach((e,i)=>{
+    const on=e.id===mdState.emo, y=eY(i);
+    nodes+=`<g class="mn-node" data-emo="${e.id}" opacity="${on?1:0.48}">
+      <rect x="${xE-44}" y="${y-8.5}" width="88" height="17" rx="8.5" fill="${on?"rgba(21,14,38,.98)":"rgba(13,8,26,.7)"}" stroke="${on?emoCol:"rgba(192,132,252,.22)"}" stroke-width="${on?1.5:1}"/>
+      <circle cx="${xE-34}" cy="${y}" r="${on?3.2:2.2}" fill="${on?emoCol:"#6b7280"}"/>
+      <text x="${xE-26}" y="${y+3.3}" font-size="9" font-family="Inter,sans-serif" font-weight="${on?700:500}" fill="${on?"#f5f3ff":"#9ca3af"}">${esc(e.lbl)}</text>
+    </g>`;
+  });
+
+  // Columna 2: Panorama / Área
+  MD_PANS.forEach((p,i)=>{
+    const on=!v.isReg&&p.id===mdState.pan, y=pY(i), op=v.isReg?0.25:(on?1:0.5);
+    nodes+=`<g class="mn-node" data-pan="${p.id}" opacity="${op}">
+      <rect x="${xP-46}" y="${y-8}" width="92" height="16" rx="8" fill="${on?"rgba(21,14,38,.98)":"rgba(13,8,26,.7)"}" stroke="${on?"#38bdf8":"rgba(192,132,252,.22)"}" stroke-width="${on?1.5:1}"/>
+      <circle cx="${xP-36}" cy="${y}" r="${on?3:2}" fill="${on?"#38bdf8":"#6b7280"}"/>
+      <text x="${xP-28}" y="${y+3.2}" font-size="8.8" font-family="Inter,sans-serif" font-weight="${on?700:500}" fill="${on?"#f5f3ff":"#9ca3af"}">${esc(panShort[p.id]||p.lbl)}</text>
+    </g>`;
+  });
+
+  // Columna 3: Contexto Cali
+  ctxVals.forEach((c,i)=>{
+    const y=cY[i], op=v.isReg?0.25:1;
+    nodes+=`<g opacity="${op}">
+      <rect x="${xC-46}" y="${y-10}" width="92" height="20" rx="9" fill="rgba(21,14,38,.96)" stroke="${v.isReg?"rgba(192,132,252,.2)":"#e879f9"}" stroke-width="${v.isReg?1:1.3}"/>
+      <text x="${xC}" y="${y+3.4}" text-anchor="middle" font-size="9" font-family="JetBrains Mono,monospace" font-weight="600" fill="${v.isReg?"#9ca3af":"#f5f3ff"}">${esc(c.k+" "+c.v)}</text>
+    </g>`;
+  });
+
+  // Columna 4: Veredicto / Destino
+  nodes+=`<g>
+    <rect x="${xD-56}" y="${dY-24}" width="112" height="48" rx="12" fill="rgba(21,14,38,.98)" stroke="${destCol}" stroke-width="1.8"/>
+    <circle cx="${xD-43}" cy="${dY-9}" r="3.5" fill="${destCol}"/>
+    <text x="${xD-35}" y="${dY-6}" font-size="8.2" font-family="JetBrains Mono,monospace" font-weight="700" fill="${destCol}">${esc(subLbl.toUpperCase())}</text>
+    <text x="${xD}" y="${dY+10}" text-anchor="middle" font-size="9.6" font-family="Inter,sans-serif" font-weight="700" fill="#ffffff">${esc(destLbl.slice(0,16))}</text>
+  </g>`;
+
+  return `<div class="m-neuron">
+    <div class="m-neuron-head">
+      <span class="m-neuron-title">🧠 Red Neuronal de Decisión</span>
+      <span class="m-neuron-route" title="${esc(routeSummary)}">${esc(routeSummary)}</span>
+    </div>
+    <svg class="m-neuron-svg" viewBox="0 0 660 144" role="img" aria-label="Diagrama neuronal de decisión">
+      <text x="${xE}" y="7" text-anchor="middle" font-size="7.5" font-family="JetBrains Mono,monospace" fill="#9ca3af">ESTADO</text>
+      <text x="${xP}" y="7" text-anchor="middle" font-size="7.5" font-family="JetBrains Mono,monospace" fill="#9ca3af">PANORAMA</text>
+      <text x="${xC}" y="7" text-anchor="middle" font-size="7.5" font-family="JetBrains Mono,monospace" fill="#9ca3af">CONTEXTO</text>
+      <text x="${xD}" y="7" text-anchor="middle" font-size="7.5" font-family="JetBrains Mono,monospace" fill="#9ca3af">DESTINO</text>
+      ${paths}
+      ${nodes}
+    </svg>
+  </div>`;
+}
+
 function renderMarco(){
   const v=computeVerdict();
   const rt=tycoonRouteForCurrent();
@@ -1149,6 +1263,7 @@ function renderMarco(){
     <button type="button" class="btn-ai" id="btnNoSe" style="display:inline-flex;align-items:center;gap:6px">${SVG_IC.spark}<span>Sugerir ruta</span></button>
   </div>`;
   if(mdState.aiNote)h+=`<div class="marco-ai-out">${mdState.aiNote}</div>`;
+  h+=renderMarcoNeuron(v,rt);
 
   // Paso 1: Filtro Emocional
   h+=`<div class="marco-step"><div class="marco-lbl"><span><b>PASO 1</b> · Filtro Emocional (Prioridad 1)</span><span>${emoObj.ic} ${emoObj.lbl}</span></div><div class="marco-grid">`;
