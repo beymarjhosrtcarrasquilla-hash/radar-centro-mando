@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Centro de Mando Tycoon · RADAR v9.4</title>
+<title>Centro de Mando Tycoon · RADAR v9.5</title>
 <meta name="theme-color" content="#090612">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -89,12 +89,39 @@ canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab}
 .tl-exec-btn{display:inline-flex;align-items:center;gap:4px;background:rgba(168,85,247,.18);border:1px solid rgba(192,132,252,.45);border-radius:6px;color:var(--vio);font:600 9.5px/1 var(--font-sans);padding:5px 8px;cursor:pointer;flex-shrink:0;transition:background .15s}
 .tl-exec-btn:hover{background:rgba(232,121,249,.28);border-color:var(--mg);color:#fff}
 
+/* Ventanita 3D Compacta (Fase 1) */
+#mini3d{position:fixed;left:0;top:0;width:min(308px,calc(100vw - 20px));background:rgba(15,10,28,.96);border:1px solid var(--mini-col,rgba(192,132,252,.55));border-radius:14px;padding:11px 12px;z-index:9;pointer-events:none;opacity:0;transform-origin:center top;transform:perspective(900px) rotateX(8deg) scale(.92) translateY(6px);transition:opacity .16s ease,transform .2s cubic-bezier(.16,1,.3,1);box-shadow:0 18px 38px rgba(0,0,0,.68),0 0 0 1px rgba(168,85,247,.18),inset 0 1px 0 rgba(255,255,255,.08)}
+#mini3d.open{pointer-events:auto;opacity:1;transform:perspective(900px) rotateX(0deg) scale(1) translateY(0)}
+.mini-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
+.mini-title-wrap{min-width:0;flex:1}
+.mini-title{font-size:13px;font-weight:700;color:var(--txt);display:flex;align-items:center;gap:6px;line-height:1.25}
+.mini-sub{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap}
+.mini-badge{font-family:var(--font-mono);font-size:9px;font-weight:600;color:var(--cy);background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.32);padding:1px 6px;border-radius:999px}
+.mini-tag{font-family:var(--font-mono);font-size:9px;font-weight:600;color:var(--mg)}
+.mini-x{background:var(--surface-2);border:1px solid var(--line);border-radius:7px;color:var(--dim);cursor:pointer;font:inherit;font-size:12px;line-height:1;padding:4px 7px;flex-shrink:0}
+.mini-x:hover{border-color:var(--mg);color:var(--mg)}
+.mini-roles{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:7px}
+.mini-rtab{background:var(--surface);border:1px solid var(--line);border-radius:7px;color:var(--dim);padding:3px 7px;font:inherit;font-size:10px;font-weight:600;cursor:pointer}
+.mini-rtab.active{background:rgba(232,121,249,.16);border-color:rgba(232,121,249,.55);color:var(--mg)}
+.mini-skill{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--mini-col,var(--pur));border-radius:8px;padding:7px 9px;margin-bottom:7px}
+.mini-skill-txt{font-size:11px;color:var(--txt);line-height:1.38;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mini-tools{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.mini-chip{display:inline-flex;align-items:center;gap:4px;background:rgba(9,6,18,.82);border:1px solid var(--line-strong);border-radius:7px;padding:4px 8px;color:var(--txt);text-decoration:none;cursor:pointer;font:inherit;font-size:10.5px;font-weight:600;max-width:100%}
+.mini-chip:hover{border-color:var(--mg);color:#fff}
+.mini-chip.live-on{border-color:rgba(52,211,153,.45);color:var(--grn)}
+.mini-chip.live-off{border-color:var(--line);color:var(--muted)}
+.mini-foot{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.mini-expand{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,rgba(168,85,247,.28),rgba(232,121,249,.22));border:1px solid rgba(232,121,249,.58);border-radius:9px;color:#fff;padding:7px 10px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;transition:transform .12s,background .15s,border-color .15s}
+.mini-expand:hover{background:var(--pur);color:#090612;border-color:var(--pur);transform:translateY(-1px)}
+
 /* Inspector & Dock Lateral */
 #insp{position:fixed;right:0;top:0;bottom:0;width:min(420px,100%);background:rgba(13,8,26,.88);border-left:1px solid var(--line-strong);padding:16px;overflow:auto;transform:translateX(100%);transition:transform .2s cubic-bezier(.16,1,.3,1);font-size:12px;z-index:8;touch-action:pan-y;-webkit-overflow-scrolling:touch;box-shadow:-12px 0 32px rgba(0,0,0,.5)}
 #insp.open{transform:none}
 #insp h2{margin:0 28px 4px 0;font-size:15px;font-weight:700;color:var(--txt)}
 #insp h3{margin:14px 0 7px;font-size:10.5px;font-weight:700;color:var(--vio);text-transform:uppercase;letter-spacing:.06em}
 #insp .x,#dock .x{position:absolute;right:12px;top:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;color:var(--txt);cursor:pointer;font:inherit;padding:4px 9px}
+#insp .compact-btn{position:absolute;right:46px;top:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;color:var(--vio);cursor:pointer;font:inherit;font-size:11px;font-weight:600;padding:4px 8px}
+#insp .compact-btn:hover{border-color:var(--pur);color:#fff}
 #insp .x:hover,#dock .x:hover{border-color:var(--mg);color:var(--mg)}
 
 .app-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:8px}
@@ -129,7 +156,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab}
 .tool-tag.link{border-color:rgba(232,121,249,.45);color:var(--mg)}
 
 /* Ficha Limpia v9.0 (Habilidad & Herramientas) */
-.insp-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 32px 6px 0}
+.insp-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 126px 6px 0}
 .insp-head h2{margin:0;font-size:15px;font-weight:700;color:var(--txt)}
 .insp-infra{font-family:var(--font-mono);font-size:9.5px;font-weight:600;color:var(--cy);background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);padding:2px 8px;border-radius:999px}
 .tele-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:rgba(9,6,18,.78);border:1px solid var(--line);border-radius:8px;padding:6px 9px;margin:6px 0;font-family:var(--font-mono);font-size:10px;color:var(--dim)}
@@ -274,6 +301,9 @@ button.act:hover{background:var(--grn);color:#090612}
   .sede-btn{padding:7px 10px;font-size:11px;min-height:34px}
   .flt-btn{padding:6px 10px;min-height:32px}
   #insp,#dock{background:#090612;border-color:#A855F7}
+  #mini3d{background:#090612;border-color:#A855F7}
+  .mini-skill,.mini-chip,.mini-rtab{background:#150E26}
+  .mini-expand{min-height:36px}
   .marco-card{background:#090612;border-color:#A855F7}
   .role-tab,.app-btn,.dock-item,.tool-item,.insp-chip{min-height:36px}
   .insp-skill{background:#150E26;border-color:#A855F7}
@@ -298,7 +328,7 @@ button.act:hover{background:var(--grn);color:#090612}
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
       </span>
       <span class="title"><span class="t-full">CENTRO DE MANDO</span><span class="t-short">RADAR</span></span>
-      <span class="ver-pill">v9.4</span>
+      <span class="ver-pill">v9.5</span>
     </div>
     <div class="card" id="beat"><span class="badge wait">Esperando latido…</span></div>
   </div>
@@ -384,7 +414,8 @@ button.act:hover{background:var(--grn);color:#090612}
   <span class="orb-sep"></span>
   <button class="orb-btn" id="orbCenter" type="button" title="Centrar vista">⌖</button>
 </div>
-<aside id="insp"><button class="x" id="ix" type="button" aria-label="Cerrar Inspector">×</button><div id="ibody"></div></aside>
+<div id="mini3d" role="dialog" aria-label="Vista rápida 3D"><div id="miniBody"></div></div>
+<aside id="insp"><button class="compact-btn" id="icompact" type="button" title="Volver a ventanita 3D">⤡ Compactar</button><button class="x" id="ix" type="button" aria-label="Cerrar Inspector">×</button><div id="ibody"></div></aside>
 <div id="marcoModal" role="dialog" aria-modal="true" aria-label="Marco de Decisión CEO">
   <div class="marco-card">
     <div class="marco-head">
@@ -1720,27 +1751,106 @@ cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
 function zoomAt(mx,my,nz){camAnim=false;nz=Math.max(.25,Math.min(4,nz));const wx=(mx-cam.x)/cam.z,wy=(my-cam.y)/cam.z;cam.z=camT.z=nz;cam.x=camT.x=mx-wx*nz;cam.y=camT.y=my-wy*nz;markDirty()}
 cv.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,cam.z*(e.deltaY<0?1.12:1/1.12))},{passive:false});
 
-/* ---------- inspector por oficina y rol ---------- */
-let sel=null,selRole=null;
+/* ---------- inspector por oficina y rol (despliegue en 2 fases) ---------- */
+let sel=null,selRole=null,miniAnchor={x:0,y:0};
 const roleBoxes=[];
 function revealIfCovered(n){
   if(!n||W<=768)return;
   const p=proj(n.x+n.w/2,n.y,12), rightEdge=p.x, limit=W-440;
   if(rightEdge>limit)setCamTarget(cam.x-(rightEdge-limit),cam.y,cam.z,false);
 }
+function closeMini3D(){$("mini3d").classList.remove("open")}
+function positionMini3D(px,py){
+  const m=$("mini3d"), hud=$("hudBar");
+  const topMin=hud?Math.ceil(hud.getBoundingClientRect().bottom)+8:68;
+  const botMax=(W<=768?H-102:H-72);
+  const mw=m.offsetWidth||300, mh=m.offsetHeight||210;
+  let lx=px+16;
+  if(lx+mw>W-10)lx=px-mw-16;
+  lx=Math.max(10,Math.min(W-mw-10,lx));
+  let ty=py-Math.round(mh*0.42);
+  ty=Math.max(topMin,Math.min(Math.max(topMin,botMax-mh),ty));
+  m.style.left=Math.round(lx)+"px";
+  m.style.top=Math.round(ty)+"px";
+}
+function renderMini3D(){
+  const n=NB[sel];if(!n)return;
+  const roles=OFFICE_ROLES[n.id]||[];
+  if(!roles.some(r=>r.id===selRole))selRole=roles[0]?roles[0].id:null;
+  const st=T?T.subagentes_estado:{};
+  const r=roles.find(x=>x.id===selRole)||roles[0];
+  document.querySelectorAll(".sede-btn").forEach(b=>b.classList.toggle("active",b.dataset.sede===n.id));
+  $("mini3d").style.setProperty("--mini-col",n.col||"#A855F7");
+  const headIc=r?r.ic:n.ic, headTitle=r?r.title:n.name;
+  let h=`<div class="mini-head">
+    <div class="mini-title-wrap">
+      <div class="mini-title"><span>${headIc}</span><span>${esc(headTitle)}</span></div>
+      <div class="mini-sub"><span class="mini-badge">${esc(n.infra||n.sub)}</span>${r?`<span class="mini-tag">${esc(r.tag)}</span>`:""}</div>
+    </div>
+    <button class="mini-x" id="miniClose" type="button" aria-label="Cerrar vista rápida">✕</button>
+  </div>`;
+  if(roles.length>1){
+    h+=`<div class="mini-roles">`+roles.map(x=>`<button type="button" class="mini-rtab ${x.id===selRole?"active":""}" data-role="${x.id}">${x.ic} ${esc(x.short)}</button>`).join("")+`</div>`;
+  }
+  if(r){
+    h+=`<div class="mini-skill"><div class="mini-skill-txt">${esc(r.desc)}</div></div>`;
+    const keyTools=(r.tools||[]).slice(0,3);
+    if(keyTools.length){
+      h+=`<div class="mini-tools">`;
+      keyTools.forEach((tl,idx)=>{
+        const s=toolStatus(tl,st), liveCls=tl.live?(s.cls==="on"?"live-on":"live-off"):"";
+        if(tl.url){
+          h+=`<a class="mini-chip ${liveCls}" href="${esc(tl.url)}" target="_blank" rel="noopener noreferrer">${SVG_IC.ext}<span>${esc(tl.name)}</span></a>`;
+        }else{
+          h+=`<button type="button" class="mini-chip ${liveCls}" data-tidx="${idx}">${tl.copy?SVG_IC.copy:SVG_IC.gear}<span>${esc(tl.name)}</span></button>`;
+        }
+      });
+      if(r.tools.length>3)h+=`<span class="mini-chip" style="opacity:.75">+${r.tools.length-3}</span>`;
+      h+=`</div>`;
+    }
+  }
+  h+=`<div class="mini-foot"><button type="button" class="mini-expand" id="miniExpand">⤢ Expandir interfaz</button></div>`;
+  $("miniBody").innerHTML=h;
+  $("miniClose").onclick=()=>{sel=null;selRole=null;closeMini3D();document.querySelectorAll(".sede-btn").forEach(b=>b.classList.remove("active"));markDirty()};
+  $("miniExpand").onclick=()=>expandToInsp();
+  $("miniBody").querySelectorAll(".mini-rtab").forEach(b=>b.onclick=()=>{selRole=b.dataset.role;renderMini3D();positionMini3D(miniAnchor.x,miniAnchor.y)});
+  $("miniBody").querySelectorAll("button.mini-chip[data-tidx]").forEach(b=>b.onclick=()=>{
+    const tl=r&&r.tools[Number(b.dataset.tidx)];if(!tl)return;
+    if(tl.action==="marco")openMarco(true);
+    else if(tl.copy)copyTxt(tl.copy);
+    else toast(tl.name+" — "+tl.desc);
+  });
+}
+function openMini3D(px,py){
+  const n=NB[sel];if(!n)return;
+  if(px==null||py==null){const p=proj(n.x,n.y,16);px=p.x;py=p.y;}
+  miniAnchor={x:px,y:py};
+  $("insp").classList.remove("open");
+  renderMini3D();
+  positionMini3D(px,py);
+  $("mini3d").classList.add("open");
+}
+function expandToInsp(){
+  const n=NB[sel];if(!n)return;
+  closeMini3D();
+  renderInsp();
+  $("insp").classList.add("open");
+  revealIfCovered(n);
+}
 function tap(px,py){
   const uDesk=unproj(px,py,24);
   const hit=roleBoxes.find(b=>uDesk.x>=b.x&&uDesk.x<=b.x+b.w&&uDesk.y>=b.y&&uDesk.y<=b.y+b.h);
-  if(hit){sel=hit.officeId;selRole=hit.roleId;renderInsp();$("insp").classList.add("open");revealIfCovered(NB[hit.officeId]);markDirty();return}
+  if(hit){sel=hit.officeId;selRole=hit.roleId;openMini3D(px,py);markDirty();return}
   const uTop=unproj(px,py,16), uBot=unproj(px,py,0);
   const n=[...N].reverse().find(n=>(Math.abs(uTop.x-n.x)<=n.w/2&&Math.abs(uTop.y-n.y)<=n.h/2)||(Math.abs(uBot.x-n.x)<=n.w/2&&Math.abs(uBot.y-n.y)<=n.h/2));
   if(n){
     if(sel!==n.id)selRole=(OFFICE_ROLES[n.id]&&OFFICE_ROLES[n.id][0]?OFFICE_ROLES[n.id][0].id:null);
-    sel=n.id;renderInsp();$("insp").classList.add("open");revealIfCovered(n);
-  }else{sel=null;selRole=null;$("insp").classList.remove("open")}
+    sel=n.id;openMini3D(px,py);
+  }else{sel=null;selRole=null;closeMini3D();$("insp").classList.remove("open");document.querySelectorAll(".sede-btn").forEach(b=>b.classList.remove("active"))}
   markDirty();
 }
-$("ix").onclick=()=>{sel=null;selRole=null;$("insp").classList.remove("open");markDirty()};
+$("ix").onclick=()=>{sel=null;selRole=null;closeMini3D();$("insp").classList.remove("open");document.querySelectorAll(".sede-btn").forEach(b=>b.classList.remove("active"));markDirty()};
+$("icompact").onclick=()=>{if(!sel)return;$("insp").classList.remove("open");openMini3D();markDirty()};
 const FL={
   ceo:["CEO","Telegram","CIO"],
   cio:["CIO","CEO","Misiones"],
@@ -1770,10 +1880,9 @@ function focusNode(id){
   selRole=(OFFICE_ROLES[n.id]&&OFFICE_ROLES[n.id][0]?OFFICE_ROLES[n.id][0].id:null);
   const tz=Math.max(cam.z,0.88);
   const p=proj(n.x,n.y,12,camT.yaw,camT.pitch,0,0,1);
-  setCamTarget(W/2-p.wx*tz-(W>768?210:0),H/2-p.wy*tz,tz,false);
+  setCamTarget(W/2-p.wx*tz,H/2-p.wy*tz,tz,false);
   document.querySelectorAll(".sede-btn").forEach(b=>b.classList.toggle("active",b.dataset.sede===id));
-  renderInsp();
-  $("insp").classList.add("open");
+  openMini3D(W/2,H/2);
 }
 document.querySelectorAll(".sede-btn").forEach(b=>b.addEventListener("click",()=>focusNode(b.dataset.sede)));
 function renderInsp(){
