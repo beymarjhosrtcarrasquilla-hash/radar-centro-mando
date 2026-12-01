@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Centro de Mando Tycoon · RADAR v9.6</title>
+<title>Centro de Mando Tycoon · RADAR v9.7</title>
 <meta name="theme-color" content="#090612">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -328,7 +328,7 @@ button.act:hover{background:var(--grn);color:#090612}
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
       </span>
       <span class="title"><span class="t-full">CENTRO DE MANDO</span><span class="t-short">RADAR</span></span>
-      <span class="ver-pill">v9.6</span>
+      <span class="ver-pill">v9.7</span>
     </div>
     <div class="card" id="beat"><span class="badge wait">Esperando latido…</span></div>
   </div>
@@ -1736,7 +1736,7 @@ cv.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(
   else if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.hypot(dx,dy));
     if(drag.orb){
       cam.yaw=camT.yaw=drag.yaw+dx*0.0065;
-      cam.pitch=camT.pitch=Math.max(0,Math.min(1.22,drag.pitch+dy*0.0055));
+      cam.pitch=camT.pitch=Math.max(0,Math.min(1.22,drag.pitch-dy*0.0055));
       if(drag.pivot){
         const p=proj(drag.pivot.x,drag.pivot.y,12,cam.yaw,cam.pitch,0,0,cam.z);
         cam.x=camT.x=W/2-p.wx*cam.z;cam.y=camT.y=H/2-p.wy*cam.z;
@@ -2060,7 +2060,7 @@ function building(n,led){
   const x=n.x-n.w/2,y=n.y-n.h/2,Z0=0,Z1=18;
   const isSel=(sel===n.id);
   const stroke=isSel?"#E879F9":"rgba(192,132,252,0.34)";
-  box3D(x,y,n.w,n.h,Z0,Z1,"rgba(21,14,38,0.96)",stroke,"#090514","#120A24",isSel?2:1.2,n.col);
+  box3D(x,y,n.w,n.h,Z0,Z1,"rgba(21,14,38,0.78)",stroke,"rgba(9,5,20,0.88)","rgba(18,10,36,0.88)",isSel?2:1.2,n.col);
   // Losetas cenitales + etiqueta integrada en el piso de la oficina (recortada al perímetro)
   cx.save();
   clipPoly3D([[x+1.5,y+1.5,Z1],[x+n.w-1.5,y+1.5,Z1],[x+n.w-1.5,y+n.h-1.5,Z1],[x+1.5,y+n.h-1.5,Z1]]);
@@ -2068,10 +2068,13 @@ function building(n,led){
   for(let gx=x+48;gx<x+n.w;gx+=48)line3D(gx,y+22,Z1,gx,y+n.h,Z1,"rgba(168,85,247,0.08)",1);
   for(let gy=y+48;gy<y+n.h;gy+=48)line3D(x,gy,Z1,x+n.w,gy,Z1,"rgba(168,85,247,0.08)",1);
   const infraTxt=(n.infra||n.name).toUpperCase();
-  const maxInfW=n.id==="windows"?n.w*0.36:n.w-38;
+  const maxInfW=n.id==="windows"?n.w*0.36:Math.min(130,n.w*0.42);
   poly3D([[x+6,y+5,Z1+0.15],[x+6+maxInfW,y+5,Z1+0.15],[x+6+maxInfW,y+19,Z1+0.15],[x+6,y+19,Z1+0.15]],"rgba(9,6,18,0.72)","rgba(192,132,252,0.18)",0.7);
   const pInf=proj(x+11,y+12,Z1+0.25);
   txt(infraTxt,pInf.x,pInf.y,"#C4B5FD",Math.max(5,6.4*pInf.s),"left",true);
+  if(n.id!=="windows"){
+    txt3(n.name.toUpperCase(),x+n.w-22,y+12,Z1+0.25,"rgba(233,213,255,0.48)",6.1,"right",true);
+  }
   cx.restore();
   if(isSel){
     const p=[proj(x-5,y-5,Z1),proj(x+n.w+5,y-5,Z1),proj(x+n.w+5,y+n.h+5,Z1),proj(x-5,y+n.h+5,Z1)];
@@ -2240,12 +2243,27 @@ function drawRoleDesk(officeId,r,rx,ry,rw,rh,accent,liveOn,t){
   const strokeCol=inRt?activeRoute.col:active?"#E879F9":"rgba(192,132,252,0.28)";
   const topAccent=inRt?activeRoute.col:active?"#E879F9":accent;
   shadow3D(rx,ry,rw,rh,5,Z0,0.48);
-  box3D(rx,ry,rw,rh,Z0,Z1,"rgba(11,7,22,0.94)",strokeCol,"#070410","#0E081C",inRt?2:active?1.6:1,topAccent);
+  box3D(rx,ry,rw,rh,Z0,Z1,"rgba(15,10,30,0.72)",strokeCol,"rgba(7,4,16,0.88)","rgba(14,8,28,0.88)",inRt?2:active?1.6:1,topAccent);
   // Recorte al piso del puesto para cero cruces de etiquetas al orbitar
   cx.save();
   clipPoly3D([[rx+2,ry+2,Z1],[rx+rw-2,ry+2,Z1],[rx+rw-2,ry+rh-2,Z1],[rx+2,ry+rh-2,Z1]]);
   const labelCol=inRt?activeRoute.col:active?"#E879F9":"#F5F3FF";
   const compactH=rh<88;
+  // Rotulado translúcido en el piso de la estación (debajo de avatares y props)
+  cx.save();
+  const flTxt=(r.short||r.title||"").toUpperCase();
+  const flSub=(r.tag||"").toUpperCase();
+  const flY=compactH?(ry+Math.max(14,(rh-27)*0.48)):(r.id==="radar"&&rh>=175?(ry+rh-13):(ry+46+(rh-72)*0.48));
+  const flX=compactH?(rx+64+Math.max(40,rw-70)/2):(rx+rw/2);
+  const flW=compactH?Math.max(40,rw-76):Math.max(48,rw-18);
+  const flSz=Math.min(11.5,Math.max(6.8,flW/Math.max(6,flTxt.length*0.72)));
+  cx.globalAlpha*=0.22;
+  txt3(flTxt,flX,flY,Z1+0.08,accent||"#E9D5FF",flSz,"center");
+  if(!compactH&&rh>=118&&flSub&&!(r.id==="radar"&&rh>=175)){
+    cx.globalAlpha*=0.72;
+    txt3(flSub,flX,flY+flSz*0.95,Z1+0.08,"#C4B5FD",Math.max(5.5,flSz*0.62),"center",true);
+  }
+  cx.restore();
   if(compactH){
     drawTycoonAvatar(rx+33,ry+rh/2-1,Z1,r.id,accent,liveOn,t||0);
     const lx=rx+64,lw=Math.max(40,rw-70),ly=ry+rh-27;
