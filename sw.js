@@ -1,4 +1,4 @@
-const V = "radar-cm-v9-8";
+const V = "radar-cm-v9-9";
 const SHELL = ["./", "index.html", "apps_registry.json", "manifest.json", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(
