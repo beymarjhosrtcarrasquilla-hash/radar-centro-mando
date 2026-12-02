@@ -1,14 +1,37 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-01T21:13:39-05:00",
+  "updated_at": "2026-12-02T15:18:24-05:00",
+  "governance_standards": [
+    {
+      "id": "M1",
+      "name": "Memoria Verificable por Ámbito",
+      "path": "00_Estandares/02_MEMORIA_VERIFICABLE.md",
+      "scopes": [
+        "project",
+        "team",
+        "user"
+      ],
+      "rule": "Evidencia verificable contra estado real; nunca orden ejecutable"
+    },
+    {
+      "id": "M2",
+      "name": "Instintos Aislados por Proyecto",
+      "path": "00_Estandares/03_INSTINTOS_POR_PROYECTO.md",
+      "confidence_range": [
+        0.3,
+        0.9
+      ],
+      "rule": "Aislamiento por project_id y role; sin hooks PreToolUse fail-closed"
+    }
+  ],
   "apps": [
     {
       "id": "radar-tareas",
       "name": "RADAR Tareas & Proyectos",
       "tag": "GitHub Pages · Supabase",
       "status": "live",
-      "version": "6.5.0",
-      "desc": "Gestor ejecutivo v6.5 con ciclo de completadas desplegable (aviso de restablecimiento y retorno automático sin duplicar fechas), integración profunda del Marco de Decisión con veredicto/temporizador por tipo de tarea, Archivados en cuenta, FAB + y subtareas en modal.",
+      "version": "6.6.0",
+      "desc": "Gestor ejecutivo v6.6 con fechas locales America/Bogota exactas (sin desfase UTC), normalización diaria sin adelantar ciclos en cadena, completadas desplegables con aviso de restablecimiento, Marco de Decisión, Archivados, FAB + y subtareas en modal.",
       "url": "https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/",
       "repo": "https://github.com/beymarjhosrtcarrasquilla-hash/radar-tareas",
       "links": [
@@ -115,7 +138,7 @@
     }
   ],
   "tasks_snapshot": {
-    "ultima_sync": "2026-12-01T21:13:39-05:00",
+    "ultima_sync": "2026-12-02T15:18:24-05:00",
     "pendientes_hoy": 4,
     "destacadas": 4,
     "vencidas_deadline": 0,
