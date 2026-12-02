@@ -1,14 +1,14 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-01T17:28:09-05:00",
+  "updated_at": "2026-12-01T20:51:23-05:00",
   "apps": [
     {
       "id": "radar-tareas",
       "name": "RADAR Tareas & Proyectos",
       "tag": "GitHub Pages · Supabase",
       "status": "live",
-      "version": "6.3.0",
-      "desc": "Gestor ejecutivo v6.3 con lista principal limpia de subtareas, edición centralizada en modal (título, fecha, hora, complejidad/pronóstico de demora, prioridad, destacada y archivado lógico con recálculo instantáneo), predicción de carga acumulada y restauración.",
+      "version": "6.4.0",
+      "desc": "Gestor ejecutivo v6.4 con Archivados en menú de cuenta, FAB + flotante estilo Google, barra superior limpia con SVG y edición centralizada de subtareas en modal con recálculo instantáneo del padre.",
       "url": "https://beymarjhosrtcarrasquilla-hash.github.io/radar-tareas/",
       "repo": "https://github.com/beymarjhosrtcarrasquilla-hash/radar-tareas",
       "links": [
@@ -115,7 +115,7 @@
     }
   ],
   "tasks_snapshot": {
-    "ultima_sync": "2026-12-01T17:28:09-05:00",
+    "ultima_sync": "2026-12-01T20:51:23-05:00",
     "pendientes_hoy": 4,
     "destacadas": 4,
     "vencidas_deadline": 0,
